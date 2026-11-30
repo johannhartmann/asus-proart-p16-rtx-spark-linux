@@ -1,0 +1,28 @@
+--- a/src/backend/drm/DRM.cpp
++++ b/src/backend/drm/DRM.cpp
+@@ -1155,7 +1155,24 @@
+     });
+ 
+     listeners.gpuRemove = gpu->events.remove.listen([this] {
+-        std::erase_if(backend->implementations, [this](const auto& impl) { return impl->drmFD() == this->drmFD(); });
++        // Removing the implementation may drop its last owner during this callback.
++        const auto removedBackend = self.lock();
++        if (!removedBackend)
++            return;
++
++        if (driver == AQ_BACKEND_GPU_DRIVER_EVDI) {
++            stopCommitThread();
++            for (const auto& connector : connectors) {
++                if (!connector->output)
++                    continue;
++                // EVDI has already unregistered the card. Notify the compositor without
++                // trying to disable scanout on the dead KMS device.
++                connector->output->enabledState = false;
++                connector->disconnect();
++            }
++        }
++
++        std::erase_if(backend->implementations, [this](const auto& impl) { return impl.get() == this; });
+         backend->events.pollFDsChanged.emit();
+     });
+ 

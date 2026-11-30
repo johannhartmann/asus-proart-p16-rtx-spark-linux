@@ -499,12 +499,37 @@ Hyprland and hyprtoolkit passed. A standalone probe on the running
 and checked all 8,294,400 pixels. After the probe initialized the
 renderer identity as the compositor does, it logged no destination
 import attempt and the kernel logged no new DMA-BUF warnings. This
-probe used a private framebuffer allocation. The running Hyprland
-session still uses `0.16.0-1.21`.
+probe used a private framebuffer allocation.
 
-The running desktop and dock remain active. Verification with the
-new package inside Hyprland, physical image confirmation, hotplug
-and resume are pending before changing the boot default.
+In the same kernel boot, `0.16.0-1.22` was installed and Hyprland was
+reloaded by logging out once and logging back in. The new Hyprland
+process mapped the installed library while the same DisplayLinkManager
+process stayed running. The internal panel and BenQ remained active at
+120 Hz and 59.997 Hz respectively. CRTC 39 showed framebuffer 42 at
+3840×2160. The kernel journal recorded no new DMA-BUF warnings after
+the installation and login.
+
+During physical unplug, the QGeeM USB function and DRM card1 disappeared
+while the internal display and Hyprland stayed active. Replug recreated
+the dock with a new USB address and DRM card2. It returned the same BenQ
+EDID and an active 4K framebuffer without new kernel warnings. Hyprland
+retained the deleted card1 output as `DVI-I-1` and repeatedly tried to
+commit to it. A temporary monitor rule disabled that output in the
+running session, stopping the loop while keeping `eDP-1` and the active
+BenQ on `DVI-I-2`. The rule was applied through Hyprland IPC.
+
+Aquamarine `0.16.0-1.23` holds the DRM backend through the removal
+callback and explicitly disconnects EVDI outputs before erasing that
+backend. A targeted probe in a separate process registered the actual
+EVDI DRM device, modeled a connected output with a retained backend
+reference and emitted a synthetic device removal. Version 1.22
+refreshed polling but left the output connected. Version 1.23 emitted
+one output-destroy event, removed the output, refreshed polling once
+and issued no KMS commit to the removed device. All four Aquamarine
+tests and the installed Hyprland and hyprtoolkit relocation checks
+passed. The 1.23 package is built. Its live hotplug test, physical image
+confirmation, and suspend/resume are pending before changing the boot
+default.
 
 #### Recovery of the P16 FFmpeg NVENC command
 
