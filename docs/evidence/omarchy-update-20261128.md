@@ -598,6 +598,16 @@ The DSP reported ready after the matrix. The intermittent timeout
 was not reproduced by direct ALSA playback and the boot default
 stays pending.
 
+The separate PipeWire trace attached successfully and recorded three
+successful STOP callbacks in 21.188–23.067 ms. The raw input client
+exited during the first test, leaving that matrix incomplete. A second
+test used finite silent 120, 500 and 1000 ms stereo WAV files on the
+internal speaker node. The client drained in all three tests, the
+PipeWire sink returned to suspended state, and the DSP remained ready.
+Its IPC token advanced for each test. The WAV follow-up used the
+PipeWire and DSP state readback without a new mailbox trace. The
+intermittent timeout did not recur in these bounded runs.
+
 #### Recovery of the P16 FFmpeg NVENC command
 
 On the running `7.3.6-10-omarchy-p16` kernel with NVIDIA 620.70.06,
