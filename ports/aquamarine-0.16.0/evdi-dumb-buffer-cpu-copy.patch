@@ -1,0 +1,15 @@
+--- a/src/backend/drm/DRM.cpp
++++ b/src/backend/drm/DRM.cpp
+@@ -2807,6 +2807,12 @@
+                 if (!NEWAQBUF)
+                     return false;
+ 
++                // The EVDI dumb-buffer fallback writes through its CPU mapping.
++                // Avoid importing the scanout buffer back into the primary GPU.
++                const auto cpuOnly = NEWAQBUF->attachments.get<CDRMRendererBufferCPUOnlyAttachment>();
++                if (!cpuOnly || cpuOnly->renderer != primaryRenderer)
++                    NEWAQBUF->attachments.add(makeShared<CDRMRendererBufferCPUOnlyAttachment>(primaryRenderer));
++
+                 auto blitResult = primaryRenderer->blit(STATE.buffer, NEWAQBUF, nullptr,
+                                                         (COMMITTED & COutputState::eOutputStateProperties::AQ_OUTPUT_STATE_EXPLICIT_IN_FENCE) ? STATE.explicitInFence : -1);
+                 if (!blitResult.success) {

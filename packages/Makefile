@@ -23,5 +23,5 @@ p16-displaylink:
 
 p16-aquamarine:
 	@mkdir -p "$(OUT)/$@"
-	cp "$@/PKGBUILD" "$(ROOT)/ports/aquamarine-0.16.0/evdi-reject-explicit-nonlinear-import.patch" "$(OUT)/$@/"
+	cp "$@/PKGBUILD" "$(ROOT)/ports/aquamarine-0.16.0/"*.patch "$(OUT)/$@/"
 	cd "$(OUT)/$@" && $(MAKEPKG) --force --noconfirm

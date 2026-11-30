@@ -470,6 +470,42 @@ Aquamarine library. It starts the DisplayLink service, checks for a
 output fails the check. This can run in the same boot, with the
 physical image confirmed on the BenQ before promoting the entry.
 
+#### Native 7.3.6-10.1 startup and DisplayLink DMA-BUF warning
+
+Boot `5b4f9a12-ff58-47fd-9609-9b53750b5cfb` selected kernel
+`7.3.6-10.1-omarchy-p16` and Btrfs ID 274 from the normal Limine
+entry. The EFI partition mounted as vfat. greetd, Hyprland and
+QuickShell started, and NetworkManager reported Wi-Fi and Ethernet
+connected. Under this kernel, NVENC encoded ten frames each in H.264,
+HEVC and AV1. FFmpeg software decode and NVDEC each decoded all ten
+frames of each codec.
+
+After the desktop started, the activation helper unmasked DisplayLink
+and verified an active EVDI framebuffer on the BenQ at 3840×2160 and
+59.997 Hz with the internal panel at 120 Hz. Both remained active in the
+same Hyprland process. The kernel logged three map/unmap warning pairs
+while Hyprland initialized three EVDI dumb buffers. The stacks run
+through NVIDIA's DMA-BUF importer. Linux 7.3.6 asserts that the
+reservation lock is held at both warning sites, and the NVIDIA 620
+import and release paths call those functions directly.
+[Linux DMA-BUF locking rules](https://docs.kernel.org/driver-api/dma-buf.html#dma-buf-locking-convention).
+
+Aquamarine `0.16.0-1.22` marks each EVDI dumb destination for CPU
+copy before the renderer attempts EGL import. It reuses the existing
+CPU-only buffer attachment and keeps the source readback on NVIDIA.
+All four Aquamarine tests and relocation checks for the installed
+Hyprland and hyprtoolkit passed. A standalone probe on the running
+10.1 kernel read a tiled NVIDIA 4K image into a real EVDI dumb buffer
+and checked all 8,294,400 pixels. After the probe initialized the
+renderer identity as the compositor does, it logged no destination
+import attempt and the kernel logged no new DMA-BUF warnings. This
+probe used a private framebuffer allocation. The running Hyprland
+session still uses `0.16.0-1.21`.
+
+The running desktop and dock remain active. Verification with the
+new package inside Hyprland, physical image confirmation, hotplug
+and resume are pending before changing the boot default.
+
 #### Recovery of the P16 FFmpeg NVENC command
 
 On the running `7.3.6-10-omarchy-p16` kernel with NVIDIA 620.70.06,
