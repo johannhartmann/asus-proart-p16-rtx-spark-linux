@@ -10,6 +10,9 @@ OBS Studio 32.2.2-1. [`result.json`](result.json) records binary hashes,
 return codes and stream metadata. Camera pixels and recordings were not
 retained.
 
+Common HEVC fixture generation and metadata probe logs are in this directory.
+The test subdirectories contain their individual playback and decode results.
+
 | Path | Result | Evidence and limit |
 | --- | --- | --- |
 | NVDEC via VA-API | Pass for 30-frame H.264, HEVC Main and AV1 Main 8-bit samples, HEVC/AV1 10-bit, VP9 8/10/12-bit, VP8, MPEG-2 and MJPEG | `vaapi-*.log` selects `VA-API NVDEC driver [direct backend]` and VA-API frame surfaces; these cases do not qualify the complete codec/profile matrix. |

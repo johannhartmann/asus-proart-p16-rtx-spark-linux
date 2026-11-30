@@ -29,30 +29,18 @@ menu entries too. Verify a proposed menu and all retained image hashes before
 unlinking old images. Keep any diagnostic archives outside `/boot` and allow
 space for another complete UKI while an update is being written.
 
-The [current clean-boot audit](evidence/kernel36-clean-boot-20261117.json)
-retains kernel36 as the normal default, kernel34 as previous and kernel23 as
-recovery. The normal managed paths are **`Omarchy/linux-p16-platform-36`** and
-**`Omarchy/linux-p16-platform-34`**, with **`Omarchy-P16-Recovery`** separate.
-The [staged kernel37 entry](evidence/kernel37-staged-20261118.md) is additionally
-selectable while kernel36 remains the default. Its install exposed a generic
-DKMS ordering issue: ALS, SPI HID and hwmon were overwritten after the driver
-package was unpacked. Reinstalling that exact package after DKMS and rebuilding
-only the kernel37 UKI restored all 13 package module hashes and embedded SPI HID
-bytes. Recheck those hashes after any later DKMS-triggering transaction.
-The official Limine tools provide the OS-group and kernel metadata. This keeps
-entry regeneration and Snapper synchronization working; standalone aliases
-must not replace the managed OS group. Snapshot menu sync passed, without
-running root-snapshot deletion cleanup. All three qualified EFI hashes are
-unchanged, with about 1.3 GiB free on `/boot`.
+The test machine stages [Omarchy 7.3.6-10.1](../ports/omarchy-7.3.6/README.md)
+under **Omarchy → linux-p16-platform-omarchy** with NVIDIA 620.70.06.
+**P16 NVIDIA 620 DRM + Suspend Test** is the previous working default while
+intermittent audio errors are still being investigated. Keep the separate
+**Omarchy-P16-Recovery** entry. Use the official Limine tools to preserve
+OS-group and kernel metadata for entry regeneration and Snapper synchronization.
 
-Policy **1.3.2-1** and ACPI firmware **1.0.0-1** now own the current update
-guards, hooks and SSDT in their standard package locations. The legacy 1.1.5
-package and its `/usr/local/sbin` compatibility copies have been replaced.
-NVIDIA DKMS patch revision **615.78.08-4** remains installed. The policy,
-firmware, NVIDIA patch, matched driver and header packages pass integrity
-checks with zero altered files. The kernel package has mode/time-only FAT
-metadata differences for its DTBs/directories; their content checks pass.
-Root-only boot mount permissions are retained.
+After a DKMS-triggering transaction, check that the staged package still owns
+the expected module bytes and that its UKI embeds the matching modules. The
+[kernel37 incident](evidence/kernel37-staged-20261118.md) records a previous
+transaction overwriting packaged ALS, SPI HID and hwmon modules. The 7.3.6
+port uses release-specific DKMS overrides for NVIDIA, ALS and SPI HID.
 
 Limine parses its configuration itself. The OSI append must use
 `KERNEL_CMDLINE[default]+=acpi_osi="!Windows 2022"`;
@@ -63,14 +51,15 @@ The installed command-line preview also contains the correct OSI, root and
 console arguments. Existing EFI images already contain the correct arguments
 and were preserved.
 
-The [earlier promotion](evidence/kernel36-default-20261117.json) and
-[15 November cleanup](evidence/boot-cleanup-20261115.json) remain historical
-records of the preceding manual menu and retention sets.
+The [kernel36 boot audit](evidence/kernel36-clean-boot-20261117.json) and
+[15 November cleanup](evidence/boot-cleanup-20261115.json) record older menu
+layouts and retention sets.
 
 ## Package ownership
 
-`packages/Makefile` stages explicit source manifests and runs the three
-PKGBUILDs. It does not copy installed host configuration. `p16-acpi-firmware`
+`packages/Makefile` stages explicit source manifests for its default policy
+and firmware targets. It also has explicit DisplayLink and Aquamarine targets.
+`p16-acpi-firmware`
 contains only the locally generated SSDT. `p16-speaker-firmware` contains the
 three pinned OEM assets and their speaker-ID aliases. OEM assets are local
 build inputs; do not publish the resulting firmware packages without the

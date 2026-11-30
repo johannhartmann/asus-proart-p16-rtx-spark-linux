@@ -11,12 +11,14 @@ import tempfile
 
 PORT = Path(__file__).resolve().parent
 REPO = PORT.parents[1]
-OMARCHY_REVISION = "d9fff5fcc96e4539c009f56884a1d10631e1557a"
-RECIPE_HASH = "8cacf044b0f3616da4b307a550fbfc7d74cf21cbf6dc0a4463e0b12df6eec9d7"
-CONFIG_HASH = "de9d0bf1fc17a49e63c3737964ec5571501497ba8fd72214012e3f17555d39ea"
-KERNEL_VERSION = "7.3.6"
-KERNEL_RELEASE = "7.3.6-10.1-omarchy-p16"
-HEADERS_HASH = "5e3670786b9ff41c39cd12703d6c11e748e9aeadc5bfe45d9cd9f7692930ce15"
+KERNEL_SOURCE = json.loads((REPO / "sources.json").read_text())["kernel"]
+OMARCHY_REVISION = KERNEL_SOURCE["commit"]
+OMARCHY_VERSION = KERNEL_SOURCE["version"]
+RECIPE_HASH = KERNEL_SOURCE["recipe_sha256"]
+CONFIG_HASH = KERNEL_SOURCE["config_sha256"]
+KERNEL_VERSION = OMARCHY_VERSION.rsplit("-", 1)[0]
+KERNEL_RELEASE = KERNEL_SOURCE["release"]
+HEADERS_HASH = KERNEL_SOURCE["headers_sha256"]
 
 
 def sha256(path):
@@ -79,7 +81,7 @@ def apply_patch(tree, path, *, git=False):
 def stock_config(headers):
     verify(headers, HEADERS_HASH)
     config = subprocess.check_output(["bsdtar", "-xOf", headers,
-                                      "usr/lib/modules/7.3.6-10-omarchy/build/.config"])
+                                      f"usr/lib/modules/{OMARCHY_VERSION}-omarchy/build/.config"])
     if hashlib.sha256(config).hexdigest() != CONFIG_HASH:
         raise ValueError("Incorrect ARM64 kernel configuration")
     return config

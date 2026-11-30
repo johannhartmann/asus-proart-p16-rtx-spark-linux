@@ -40,17 +40,11 @@ build host's runtime dependency check because that host runs NVIDIA 615.
 Pacman still enforces the exact 620 dependency when installing the package
 in the candidate.
 
-The [candidate repair helper](../../scripts/install-nvidia620-egl-repair)
-installs the version-locked package in `@nvidia620` and checks the ELF
+The archived [candidate repair helper](https://github.com/johannhartmann/asus-proart-p16-rtx-spark-linux/blob/3cdce008960951b75dd6859fea11e245ad96da79/scripts/install-nvidia620-egl-repair)
+installed the version-locked package in `@nvidia620` and checked the ELF
 dependencies of the graphics, CUDA, NVML, NVENC and NVDEC entry points
-with the candidate's own dynamic loader. Launch it in a private mount
-namespace from the 615 system:
-
-```sh
-pkexec --disable-internal-agent /usr/bin/unshare --mount --propagation private \
-  /absolute/path/to/scripts/install-nvidia620-egl-repair \
-  /absolute/path/to/p16-nvidia620-rmapi-tegra-620.70.06-1-aarch64.pkg.tar.xz
-```
+with the candidate's own dynamic loader. It ran in a private mount
+namespace from the 615 system.
 
 The repair was installed into `@nvidia620`. `pacman -Qkk` found all
 seven entries intact and the candidate dynamic loader resolved all nine

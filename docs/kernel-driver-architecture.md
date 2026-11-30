@@ -1,21 +1,22 @@
 # Kernel driver architecture
 
-The [suspend and audio corrections](suspend-candidate.md) are installed in the
-normal kernel36 default: AFE 0.1.29, per-bus notifier classes, PCIe/SDHCI lifetime
-and lock ordering, VT-before-freezer orchestration and NVIDIA DRM/PM/UVM fixes.
-The [native qualification](evidence/kernel36-native-20261117.json) passed a
+The [Omarchy 7.3.6-10.1 port](../ports/omarchy-7.3.6/README.md) carries the P16
+audio and suspend work forward. One native s2idle cycle passed. An intermittent
+DL0 STOP timeout recurred after resume and still blocks promotion.
+[Native test record](evidence/omarchy-update-20261128.md#bounded-dl0-stop-capture).
+
+On kernel36, the [suspend and audio corrections](suspend-candidate.md) included
+AFE 0.1.29, per-bus notifier classes, PCIe/SDHCI lifetime and lock ordering,
+VT-before-freezer orchestration and NVIDIA DRM/PM/UVM fixes.
+Its [native qualification](evidence/kernel36-native-20261117.json) passed a
 helper-free cold boot, two audio reloads, 30 PCM cases, 40 numerical NPU outputs,
 one physical s2idle transaction and three device-only cycles with Lockdep active.
 Two device-only cycles retained live CUDA allocations. The original intermittent
 START `EBUSY` was not reproduced and remains historically unattributed.
 
-The [deployment record](evidence/kernel36-default-20261117.json) pins the
-canonical default image, global DKMS revision 4, updater guards and retained
-kernel34/recovery23. The subsequent
-[clean-boot audit](evidence/kernel36-clean-boot-20261117.json) moves the policy
-into its current package-owned layout and restores the standard Limine OS group;
-all qualified kernel, module and EFI bytes are preserved. Longer and repeated
-physical sleep remains a separate qualification scope.
+The [kernel36 deployment record](evidence/kernel36-default-20261117.json)
+and [clean-boot audit](evidence/kernel36-clean-boot-20261117.json) document
+the original package-owned policy and standard Limine OS group.
 
 The local drivers provide hardware enablement and experimental firmware
 services. They are not collectively ready for mainline submission. A working
@@ -56,13 +57,12 @@ machine topology description, as in ordinary upstream-supported sound cards.
 They are separate from the SoC drivers and must not be replaced by a guessed
 generic routing profile.
 
-**Migration status:** kernel36 has passed native helper-free startup and the
+**Kernel36 migration record:** kernel36 passed native helper-free startup and the
 combined audio/NPU/reload/PM sequence above. SROOT DKMS source is 0.1.1 with
 firmware-provider ABI v5; DSP is 0.1.26 and AFE is 0.1.29. The installed kernel
 and all 8,503 production modules, plus the 430 embedded modules, pass exact
-split-BTF checks. The normal default uses kernel36, previous kernel34 and
-recovery23 remain available, and kernel35 has been retired. Power policy and
-the legacy ACPI bytes are preserved.
+split-BTF checks. At that stage the default was kernel36 with kernel34 and
+recovery23 retained.
 
 Earlier [kernel34 native evidence](evidence/helper-free-kernel34-native.json)
 and [offline evidence](evidence/helper-free-kernel34-offline.json) describe the
@@ -80,9 +80,9 @@ No Lockdep reset or driver-core annotation patch was applied to the host.
 
 ## Platform providers built into the kernel
 
-On the running P16 kernel `7.2.8-38-rtx-spark-npu`, module loading and
-unloading are enabled. The [kernel configuration](../kernel/config.aarch64)
-builds the following platform providers into the kernel.
+The [Omarchy port](../ports/omarchy-7.3.6/README.md) keeps the following
+platform providers built in, as in the [7.2.8 configuration](../kernel/config.aarch64).
+Both kernels enable module loading and unloading.
 
 | Provider | Build and reload constraints |
 | --- | --- |

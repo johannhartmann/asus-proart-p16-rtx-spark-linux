@@ -9,10 +9,10 @@ import re
 import shutil
 import subprocess
 
-from prepare import KERNEL_RELEASE, REPO, apply_patch, recipe_patches, sha256, verify
+from prepare import KERNEL_RELEASE, KERNEL_SOURCE, REPO, apply_patch, recipe_patches, sha256, verify
 
-NVIDIA_HASH = "e333f8744caa175bccca649b165ff5a31c94de6b7ca573364a0106231351af92"
-NVIDIA_VERSION = "620.70.06"
+NVIDIA_HASH = KERNEL_SOURCE["nvidia"]["dkms_archive_sha256"]
+NVIDIA_VERSION = KERNEL_SOURCE["nvidia"]["version"]
 PLATFORM = {
     "dsp": "n1x_adsp",
     "pluton": "n1x_pluton",

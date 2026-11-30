@@ -246,7 +246,7 @@ UEFI variable `Boot0004` exists, but the firmware's interactive picker did
 not offer it on this machine. The Limine entry points to the same verified
 UKI and boots the same `@nvidia620` subvolume.
 
-On 27 November, [the Limine installer](../../scripts/add-nvidia620-limine-entry.py)
+On 27 November, [the original Limine installer](https://github.com/johannhartmann/asus-proart-p16-rtx-spark-linux/blob/235b40b5fe9de136545a2d1b20ea255984713269/scripts/add-nvidia620-limine-entry.py)
 rechecked the staged and installed image hashes, the candidate root and
 embedded driver matches, then validated the complete menu before publishing
 it. The existing `Omarchy/linux-p16-platform-36` default and

@@ -3,18 +3,18 @@
 The desktop interface is ALSA/ASoC → PipeWire → WirePlumber. The stock
 `mt8901-soundwire` UCM configuration supplies speaker, headphone, internal
 microphone and headset profiles. Cirrus firmware and the machine routing fixes
-are still required; use the repository's [firmware procedure](../README.md#build).
+are still required; use the repository's [firmware procedure](legacy-7.2.8.md#2-prepare-board-firmware-and-policy-packages).
 No application-specific DSP client is needed for normal audio.
 
 ## Candidate capabilities and limits
 
-**Native boot verified on 13 November 2026:** kernel31 starts successfully after
-repairing the split-BTF module mismatch. All three DSPs report accepted firmware,
-readiness and zero errors; the internal SoundWire card is present. Six bounded
-PCM tests passed: playback, capture and duplex in S16_LE and S24_LE. Keep the
-working kernel23 default until the remaining lifecycle tests are qualified; see
-[the boot repair and verification record](audio-boot-diagnostics.md).
+On [7.3.6-10.1](evidence/omarchy-update-20261128.md#bounded-dl0-stop-capture),
+the checked DSP/AFE reload restored playback and capture in the same boot.
+All three DSPs returned to D0 after one s2idle cycle. An intermittent DL0 STOP
+timeout recurred and remains open.
 
+The [kernel31 boot repair](audio-boot-diagnostics.md) records the earlier
+split-BTF fix and six bounded playback, capture and duplex tests.
 
 The [interface matrix](platform-driver-status.md#current-dsp-interface-requirements)
 records SROOT v5 plus REINIT, PCM ABI 3 and AFE SRAM ABI 2 separately.
@@ -36,9 +36,9 @@ Linux inputs through UL1 is a Linux integration choice requiring separate
 endpoint tests. There is no evidence that tasks 23/21 provide beamforming or
 noise suppression; these effects and arbitrary DSP compute are not claimed.
 The secondary HiFi5 is booted and participates in PM, but has no PCM stream.
-Published operating allocations and module/runtime-PM references stay owned;
-runtime autosuspend remains unavailable. Explicit shutdown/reload is implemented
-as an unqualified candidate with the hardened kernel power prerequisite.
+Published operating allocations and module/runtime-PM references stay owned
+until checked shutdown. Runtime autosuspend remains unavailable. Use the
+[checked reload procedure](#module-reload-qualification) for explicit reloads.
 
 The opt-in s2idle path orders ALSA stream stop, DSP D3, SRAM retention and
 checked NPU stop; wake restores SRAM and the provider before DSP D0 and
