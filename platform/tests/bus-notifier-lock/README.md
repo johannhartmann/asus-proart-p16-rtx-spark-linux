@@ -6,12 +6,7 @@ startup path. The module requires both `run_test=1` and a QEMU DMI vendor.
 The included static init program refuses to run outside PID 1.
 
 `bus_register()` in the tested kernel initializes every blocking bus notifier
-head at one `BLOCKING_INIT_NOTIFIER_HEAD()` call site. The native kernel34
-warning joins an NVIDIA I2C adapter registration to a platform-bus IOMMU
-notification through that shared class, then closes through CPU hotplug,
-perf and `mmap_lock`. The IOMMU bus list does not include the I2C bus.
-This model tests that class-merging mechanism; it does not prove that every
-native dependency is harmless or resolve the native warning.
+head at one `BLOCKING_INIT_NOTIFIER_HEAD()` call site. Shared lock classes can merge independent I2C and platform-bus IOMMU dependency paths.
 
 The model learns `A -> notifier-A`, `notifier-B -> B`, then `B -> A`.
 Run each case in a fresh guest with Lockdep initially enabled:
@@ -35,10 +30,6 @@ with `/dev` and its console node. Boot that image in an isolated QEMU guest.
 The init program loads the model and powers off the guest after success.
 Never install the model into the workstation's module set or boot images.
 
-All three cases passed in separate EFI/KVM guests with kernel34, one vCPU
-and 4 GiB RAM. Per-head keys here belong only to the test objects. No driver-core
-annotation change or Lockdep reset was applied to the running workstation.
-
 Related upstream discussion: [bus notifier and CPU hotplug dependencies](https://lkml.rescloud.iu.edu/2209.2/05998.html),
 [perf user-copy and mmap locking](https://lkml.iu.edu/2011.2/06036.html).
 
@@ -51,11 +42,6 @@ hardware. Use the same init program, placing this module at `/model.ko`.
 
 | Kernel / parameters after `run_test=1` | Expected result |
 | --- | --- |
-| Original kernel34; `expect_clean=0 same_bus=0` | Cross-bus class merging warns; `debug_locks=0`. |
+| Kernel without the patch; `expect_clean=0 same_bus=0` | Cross-bus class merging warns; `debug_locks=0`. |
 | Kernel with `bus-notifier-lock-class.patch`; `expect_clean=1 same_bus=0` | Independent buses stay clean; `debug_locks=1`. |
 | Patched kernel; `expect_clean=0 same_bus=1` | A genuine same-bus inversion still warns; `debug_locks=0`. |
-
-All three cases passed in fresh EFI/KVM guests. The patched Image was built in
-an isolated test tree; neither the running kernel nor its Lockdep state was
-modified. This verifies the production driver-core change and its positive
-control, not the complete native NVIDIA workload.

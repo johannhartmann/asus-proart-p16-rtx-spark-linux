@@ -250,7 +250,7 @@ def main():
     if (args.device_pm or args.device_sleep) and nvidia_notifier_mode():
         parser.error('Standalone PM is not qualified with NVIDIA kernel notifiers: '
                      'it requires VT handoff before user-slice freezing. '
-                     'See docs/audio-boot-diagnostics.md; no PM request was sent.')
+                     'See platform/nvidia/sleep/README.md; no PM request was sent.')
     if args.device_pm:
         print(json.dumps(device_pm()))
         return

@@ -46,10 +46,3 @@ Each cycle checks retained VA locks, PM state, GPU callbacks, released locks and
 completion of a PM-reader/list mutator only after the writer is released.
 A reader may acquire PM immediately after resume releases it, including during
 the deferred-release queue flush; the current task must no longer hold PM then.
-
-All nine cases passed against kernel36. This proves the reproduced lock path
-and positive control, not GPU hardware, list mutation call-site completeness
-or physical sleep. The production patch depends on the audited creation and
-release paths retaining their PM read grants and on the existing same-task PM
-owner fix. Re-audit those paths for every new vendor version. Test modules and
-Python tooling are never part of the installed driver or startup path.

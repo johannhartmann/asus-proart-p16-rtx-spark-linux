@@ -1,7 +1,6 @@
 # P16 audio DSP boot profile
 
-This small package adds the five kernel parameters used by the qualified
-kernel36 native audio path to the **normal** Limine command line. It excludes
+This small package adds the five kernel parameters for native P16 DSP audio to the **normal** Limine command line. It excludes
 the placeholder `snd_sof_mt8901` claimant and enables P16 ADSP firmware,
 retention sleep, AFE playback/capture and the SoundWire machine route.
 The separate fallback command line remains unchanged.

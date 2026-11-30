@@ -36,24 +36,25 @@ intermittent audio errors are still being investigated. Keep the separate
 **Omarchy-P16-Recovery** entry. Use the official Limine tools to preserve
 OS-group and kernel metadata for entry regeneration and Snapper synchronization.
 
-After a DKMS-triggering transaction, check that the staged package still owns
-the expected module bytes and that its UKI embeds the matching modules. The
-[kernel37 incident](evidence/kernel37-staged-20261118.md) records a previous
-transaction overwriting packaged ALS, SPI HID and hwmon modules. The 7.3.6
-port uses release-specific DKMS overrides for NVIDIA, ALS and SPI HID.
+After a DKMS transaction, verify the on-disk and embedded UKI module identities. The 7.3.6 port uses release-specific overrides for NVIDIA, ALS and SPI HID.
 
-Limine parses its configuration itself. The OSI append must use
-`KERNEL_CMDLINE[default]+=acpi_osi="!Windows 2022"`;
-single-quoting the whole append produces a malformed argument. The actual
-installed parser is exercised in isolated mount namespaces by
-`tests/test_limine_cmdline.py`, with the earlier spelling as a failing control.
-The installed command-line preview also contains the correct OSI, root and
-console arguments. Existing EFI images already contain the correct arguments
-and were preserved.
+For the Limine OSI append, use `KERNEL_CMDLINE[default]+=acpi_osi="!Windows 2022"`. Verify the effective root matches the candidate UKI.
 
-The [kernel36 boot audit](evidence/kernel36-clean-boot-20261117.json) and
-[15 November cleanup](evidence/boot-cleanup-20261115.json) record older menu
-layouts and retention sets.
+## Recovery entry
+
+Copy the actual working UKI to a separate filename and keep its kernel packages, matching modules and root snapshot. Use a full BLAKE2b digest from `b2sum` for the recovery image.
+
+```text
+/Omarchy-P16-Recovery
+    protocol: efi
+    path: boot():/EFI/Linux/p16-recovery.efi#BLAKE2B_DIGEST
+```
+
+Preserve the working `default_entry`, keep the boot menu visible and back up `/boot/limine.conf`. If the candidate fails, select the recovery entry. If the menu fails, restore the saved menu and UKI from an ARM64 rescue system. The [fallback build recipe](../kernel/PKGBUILD) still shares patches with the current port.
+
+```sh
+pkexec --disable-internal-agent /usr/bin/python3 "$(realpath scripts/verify-boot.py)" --acpi-mode legacy
+```
 
 ## Package ownership
 

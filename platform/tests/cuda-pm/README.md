@@ -27,10 +27,3 @@ exit statuses. Successful memory checks alone do not establish clean kernel
 locking; also verify fresh UVM suspend/resume callback coverage, kernel logs,
 Lockdep, DSP readiness and the normal audio/NPU workloads. Use the matching
 kernel/module set and preserve a working recovery entry.
-
-The [17 November native record](../../../docs/evidence/kernel36-native-20261117.json)
-records two device-only PM cycles with two retained contexts, independently
-checked buffer patterns and four successful UVM callbacks. The broader native
-sequence separately covers physical s2idle, audio reloads and audio/NPU
-operation after resume. The retained-context extension does not claim physical
-sleep coverage with those allocations alive.

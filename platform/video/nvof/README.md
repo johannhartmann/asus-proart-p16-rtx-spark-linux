@@ -28,8 +28,6 @@ partial output on failure. The implementation uses CPU warping after dedicated
 hardware flow computation. Its midpoint quality is qualified on controlled
 translation only; it is not NVIDIA RTX Frame Generation.
 
-Run `p16-optical-flow camera.mkv 30 > flow.json` on a video file. Both a
-controlled eight-pixel translation and a short real P16 camera recording were
-used to qualify the installed command. The midpoint export has its own
-controlled-image, timed A/V and live-camera tests in the
-[media evidence](../../../docs/evidence/n1x-media-20261118/README.md).
+```sh
+p16-optical-flow camera.mkv 30 > flow.json
+```

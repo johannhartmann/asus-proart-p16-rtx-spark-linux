@@ -16,7 +16,7 @@ Source builds, source preparation and the CUDA smoke test require AArch64, not
 a BIOS label. Board-specific capture, file-audit and trial tools retain their
 P16 model/architecture scope; actual resource, firmware, module, DMA-domain and
 readiness checks remain in the drivers and operation-specific preflights.
-The historical ACPI byte-splice builder is a separate limitation: it accepts
+The reference ACPI byte-splice builder accepts
 only its verified table inputs, independently of the BIOS version string.
 It cannot transform a different AML layout merely because that BIOS is newer.
 

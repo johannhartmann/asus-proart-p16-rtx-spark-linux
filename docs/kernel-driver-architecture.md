@@ -1,28 +1,5 @@
 # Kernel driver architecture
 
-The [Omarchy 7.3.6-10.1 port](../ports/omarchy-7.3.6/README.md) carries the P16
-audio and suspend work forward. One native s2idle cycle passed. An intermittent
-DL0 STOP timeout recurred after resume and still blocks promotion.
-[Native test record](evidence/omarchy-update-20261128.md#bounded-dl0-stop-capture).
-
-On kernel36, the [suspend and audio corrections](suspend-candidate.md) included
-AFE 0.1.29, per-bus notifier classes, PCIe/SDHCI lifetime and lock ordering,
-VT-before-freezer orchestration and NVIDIA DRM/PM/UVM fixes.
-Its [native qualification](evidence/kernel36-native-20261117.json) passed a
-helper-free cold boot, two audio reloads, 30 PCM cases, 40 numerical NPU outputs,
-one physical s2idle transaction and three device-only cycles with Lockdep active.
-Two device-only cycles retained live CUDA allocations. The original intermittent
-START `EBUSY` was not reproduced and remains historically unattributed.
-
-The [kernel36 deployment record](evidence/kernel36-default-20261117.json)
-and [clean-boot audit](evidence/kernel36-clean-boot-20261117.json) document
-the original package-owned policy and standard Limine OS group.
-
-The local drivers provide hardware enablement and experimental firmware
-services. They are not collectively ready for mainline submission. A working
-desktop, successful module build, or passing protocol test does not establish
-safe suspend, device removal, firmware recovery, or support on another board.
-
 ## Normal module startup
 
 The separately packaged platform drivers are native C `.ko` modules registered
@@ -57,27 +34,6 @@ machine topology description, as in ordinary upstream-supported sound cards.
 They are separate from the SoC drivers and must not be replaced by a guessed
 generic routing profile.
 
-**Kernel36 migration record:** kernel36 passed native helper-free startup and the
-combined audio/NPU/reload/PM sequence above. SROOT DKMS source is 0.1.1 with
-firmware-provider ABI v5; DSP is 0.1.26 and AFE is 0.1.29. The installed kernel
-and all 8,503 production modules, plus the 430 embedded modules, pass exact
-split-BTF checks. At that stage the default was kernel36 with kernel34 and
-recovery23 retained.
-
-Earlier [kernel34 native evidence](evidence/helper-free-kernel34-native.json)
-and [offline evidence](evidence/helper-free-kernel34-offline.json) describe the
-preceding migration, including its narrower test scopes. The separate
-[kernel36 offline record](evidence/resume-kernel36-offline.json) pins the initial
-kernel-VM work; later AFE/UVM records identify the deployed module revisions.
-
-The native locking trace joins an NVIDIA I2C notifier path with a platform-bus
-IOMMU notifier path. Those heads share a Lockdep class in this kernel. The
-[QEMU model](../platform/tests/bus-notifier-lock/README.md) reproduces a
-cross-head warning with shared classes, avoids it with per-head classes and
-still detects a same-head positive control. This supports a classification
-explanation; it is not a fix or proof that the complete native graph is safe.
-No Lockdep reset or driver-core annotation patch was applied to the host.
-
 ## Platform providers built into the kernel
 
 The [Omarchy port](../ports/omarchy-7.3.6/README.md) keeps the following
@@ -91,9 +47,7 @@ Both kernels enable module loading and unloading.
 | ARM SMMUv3 | Linux supports `ARM_SMMU_V3=m`; our configuration uses `=y`. Sysfs on this P16 showed both NVMe controllers, the NVIDIA GPU and the NPU/SROOT devices attached to SMMUv3 instances. A module build would need to load during early boot before the root disk is accessed. The IOMMU core holds a module reference for each attached device, so building it as a module would still leave it in use during normal operation. [Linux Kconfig](https://github.com/torvalds/linux/blob/master/drivers/iommu/arm/Kconfig) |
 
 Changing any of these built-in implementations requires booting a new kernel
-image. The [UVC live replacement](evidence/n1x-media-20261118/uvc-dma-live-kernel37.md)
-and [checked DSP/AFE reload](audio.md#module-reload-qualification) are examples
-of changes that were qualified without rebooting.
+image. The [checked DSP/AFE reload](audio.md#module-reload-qualification) can run in the current boot.
 
 ## Subsystem boundaries
 
@@ -130,10 +84,7 @@ unsafe or unvoted leases still block sleep. NPU preparation prevents new
 submissions, diagnostic commands and DSP uploads until completion. Completion
 must reopen admission when another device aborts sleep. D0 alone does not
 restore DSP firmware: the candidate requires typed REINIT and fresh readiness.
-Device-only PM passed the before/after PCM matrix on kernel31. Kernel33 kept
-Lockdep enabled across the bounded PCM/NPU and two-reload matrix; real s2idle
-and an initial intermittent PCM START failure remain open. Runtime suspend must not
-silently remove power from a published firmware client.
+Runtime suspend must preserve power for published firmware clients.
 
 Publication holds module and runtime-PM references. The NPU releases them only
 after explicit, verified hardware shutdown. Successful startup/resume is not
@@ -163,12 +114,7 @@ DSP DRAM allocation and commits its lease before the first DSP address write.
 Only unpublished reservations can be canceled. Lookup uses unique siblings in
 the firmware namespace because the captured AML provides no `_DEP`/`_DSD`
 association; ambiguity is an error. AFE/DSP lookups use the same scoped rule.
-This does not resolve their bidirectional SRAM/audio ownership into an upstream
-ASoC/SOF provider model. Two native kernel33 shutdown/reload cycles passed PCM
-and numerical NPU checks with Lockdep active. Kernel36 subsequently passed the
-physical sleep sequence recorded above. Use
-firmware-described associations where justified; do not fabricate links between
-the first globally matching ACPI devices.
+An upstream ASoC/SOF provider model still needs to describe bidirectional SRAM and audio ownership.
 
 AFE/DSP PCM ABI 3 and the AFE SRAM endpoint ABI 2 are separate contracts. The
 [interface matrix and hardware evidence](platform-driver-status.md#current-dsp-interface-requirements)

@@ -33,13 +33,7 @@ Installing it adds a dependency/drop-in to `systemd-suspend.service`; no
 setting only for suspend. It does not enable hibernation. Remove the package
 and run `systemctl daemon-reload` to restore the vendor policy.
 
-Six shell regression cases and three mocked systemd transactions passed.
-The installed VT handoff ran during the physical kernel38/NVIDIA 620 suspend
-test. The Omarchy 7.3.6-10.1 port has since completed one s2idle cycle, with an
-intermittent audio STOP timeout still open. Use the handoff with the matching
-kernel and driver fixes.
-[Kernel38 test](../../../docs/evidence/nvidia620-native-20261127.md#native-dpms-and-s2idle-results)
-and [current Omarchy results](../../../ports/omarchy-7.3.6/README.md#native-qualification).
+[Current suspend results](../../../ports/omarchy-7.3.6/README.md#native-qualification).
 
 Developer tests (no root, real console switch or physical sleep):
 

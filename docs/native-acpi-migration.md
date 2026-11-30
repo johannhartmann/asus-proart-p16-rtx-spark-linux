@@ -12,7 +12,7 @@ The reference SSDT replaces response buffers in EC methods `RRA9`, `RRA8`,
 that workaround is still necessary with the current FF-A/FFH kernel handling.
 The older captured DSDT was already removed; its SSPM-discovery workaround is
 handled by the existing negative Windows-2022 OSI policy.
-The reference builder now requires only the original ASUS SSDT and generates
+The reference builder uses the original ASUS SSDT and generates
 only its verified replacement, with no DSDT transformation or combined CPIO.
 
 This test removes only `kernel/firmware/acpi/SSDT.aml` from the early initramfs

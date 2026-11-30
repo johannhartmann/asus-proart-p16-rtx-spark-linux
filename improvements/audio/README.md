@@ -96,7 +96,7 @@ configuration that needs its own physical listening/headphone validation.
 python3 -m unittest discover -s improvements/audio -p 'test_*.py' -v
 ```
 
-The route patch and earlier local graph were physically tested after boot on
+The route patch was physically tested on
 H7607BA BIOS 303. The neutral public graph has not had physical listening or
 speaker thermal qualification. Source/syntax checks do not prove acoustic
 safety, device mapping or output quality. See [the validation record](../VALIDATION.md).

@@ -75,8 +75,7 @@ node scripts/check-browser-encode.mjs /tmp/p16-chrome-encode.json \
 
 This test opens an isolated headless Chrome instance, verifies automatic
 extension loading and uses a local fixture at the real Meet origin. It makes
-no call to a Meet server. The [qualification record](../../../docs/evidence/n1x-media-20261120/chrome-default-meet-launcher.md)
-reports the results and tracks the real call separately.
+no call to a Meet server.
 
 To roll back, remove the two Chrome desktop entries marked
 `X-P16-Meet-Launcher=true` in the user's application directory. Remove the
@@ -113,35 +112,11 @@ stream must be supported by the hardware encoder. The extension only runs on
 Google Chrome 137+ ignores the `--load-extension` flag. The launcher uses a
 local DevTools pipe to load the unpacked extension before Meet opens and keeps
 that pipe open for the browser session. It exposes no debugging TCP port.
-Closing the dedicated Chrome window ends the launcher. Close an older
-`p16-meet-chrome` instance once before starting this version.
+Closing the dedicated Chrome window ends the launcher.
 
-The WebRTC test uses two local peers with a generated 640×360 canvas stream,
-prefers H.264 Constrained Baseline and checks browser outbound/inbound stats
-plus actual Vulkan encode submissions. It exercises Chrome/WebRTC, not Google
-Meet. The [installed-driver result](../../../docs/evidence/n1x-media-20261120/chrome-vulkan-vaapi-h264-baseline.json)
-recorded 151 encoded, sent, received and decoded frames, 151 Vulkan H.264
-submissions, and zero Chrome encoder errors. `encoderImplementation` was not
-present in Chrome's outbound stats, so the driver submissions are the direct
-hardware-path evidence. Do not infer a Meet performance gain from this local
-loopback result.
+In Meet, use `chrome://webrtc-internals` to verify the negotiated outbound codec, frame count and encode time. Hardware encoding requires H.264. Compare CPU use at the same resolution and with the same effects.
 
-The [codec-gate local test](../../../docs/evidence/n1x-media-20261120/chrome-meet-h264-codec-gate.md)
-omitted the page's explicit H.264 preference. The gate selected H.264
-Constrained Baseline; Chrome sent and received 148 frames with 148 Vulkan
-encode submissions and zero browser encoder errors. A separate branded-Chrome
-launcher test confirmed that the extension was active before a page loaded.
-
-In a real Meet call, check `chrome://webrtc-internals` for the outbound codec,
-frame count and encode time; H.264 must be negotiated for this driver to be
-used. The [first live check without the codec gate](../../../docs/evidence/n1x-media-20261120/chrome-live-meet-vulkan-vaapi.md)
-joined Meet with this profile and observed an active AV1 stream using the
-software `libaom` encoder. The bridge loaded, but Meet did not select H.264.
-Compare CPU load with the same resolution, effects and participants, after
-confirming which encoder each call uses. Camera decode and Meet's effects
-remain separate CPU costs.
-
-No reboot is required. To roll back, close the dedicated Chrome window and use
+To roll back, close the dedicated Chrome window and use
 ordinary Chrome. Remove `~/.local/bin/p16-meet-chrome`,
 `~/.local/share/p16-meet-support`, and
 `~/.local/lib/p16-vaapi-h264/nvidia_vulkan_drv_video.so` to uninstall this

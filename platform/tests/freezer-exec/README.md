@@ -24,9 +24,3 @@ twelve direct freezer attempts with twelve attempts after freezing only its own
 helper cgroup. It then thaws and kills its helpers, resets the guest test mode
 and powers off. Inspect every return value; the raw failure count depends on
 scheduling and is not required to be twelve on every platform.
-
-On 14 November 2026, an EFI/KVM guest using the exact kernel32 Image produced
-`raw_ok=0 raw_busy=12 prefrozen_ok=12`. Guest runtime was 52.4 seconds. The host
-boot ID, loaded drivers and PM selection were unchanged. This demonstrates the
-exec/freezer race and the cgroup sequencing effect. It does **not** test NVIDIA
-notifiers, VT acknowledgements, physical DSP retention, real sleep or wakeup.

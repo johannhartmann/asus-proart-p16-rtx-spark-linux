@@ -120,8 +120,7 @@ AFE 0.1.25 adopts firmware-started HiFi5 capture instead of trying to program
 an already-enabled IRQ. Eleven checked reads require the prepared rate/domain,
 period count, exclusive HiFi5 target, enabled UL1 and exact base/end/MSB words.
 A mismatch or failed read is terminal and retains the lease; there is no
-fallback that rewrites an active IRQ. Actual boot evidence and the remaining
-qualification boundary are recorded in [the audio review](../../../docs/audio-review.md).
+fallback that rewrites an active IRQ. See [audio qualification](../../../docs/audio.md).
 
 
 AFE 0.1.26 hands the disabled UL1 IRQ off from the default MCU routing during
@@ -152,7 +151,7 @@ the cached image as well, and reads back the disabled hardware bit. Format
 registers remain cacheable for normal power restoration. Regression fixtures
 keep the cached capture enable clear while firmware has enabled hardware, and
 exercise both directions' retirement, shared IRQ refusal and I/O failures over
-32 cycles. Actual module reload remains unqualified.
+32 cycles. See the [checked reload](../../../docs/audio.md#module-reload-qualification).
 
 ## Deferred DPCM START (AFE 0.1.28)
 
@@ -165,7 +164,4 @@ rebinding still reject a live stream. No firmware operation is retried.
 `test_sram.py` uses the real Linux 7.2.8 pending-trigger functions retained in
 `dpcm-trigger-fixture.h`: the old snapshot gate returns `EBUSY`, the fixed gate
 succeeds, and attempted live mutations still fail. Both variants run the full
-sanitizer matrix. This deterministic defect matches a possible cause of the
-initial native START failure; that old failure did not log its runtime state,
-so its exact path cannot be proven retrospectively. See the combined
-[suspend candidate](../../../docs/suspend-candidate.md) for qualification scope.
+sanitizer matrix.

@@ -7,14 +7,7 @@ The release and input digests are pinned in [sources.json](../../sources.json).
 Use the [pinned Omarchy source](https://github.com/omacom/omarchy-pkgs/tree/d9fff5fcc96e4539c009f56884a1d10631e1557a/pkgbuilds/linux-omarchy-aarch64)
 for the recipe directory.
 
-The [overlay series](series) brings the kernel38 fixes onto that base.
-Most patches apply with zero fuzz. The IPv4 RCU cleanup is already present.
-The ASUS WMI rebase retains Omarchy's firmware-call serialization alongside
-the BIOS .300 battery response handling. The AFE close rebase preserves the
-fixed IRQ reservation and releases the closed PCM pointer.
-The USB4 fix moves creation of the tunneled USB3 power-management link out
-of the ACPI companion lookup. The USB device keeps its runtime PM reference
-until the link has been installed. The normal disconnect path removes it.
+The [overlay series](series) applies the P16 changes to the pinned Omarchy sources.
 
 | Hardware path | Integration |
 | --- | --- |
@@ -92,4 +85,4 @@ AV1 checks. One s2idle cycle completed with all three audio DSPs returning to
 D0. A later DL0 STOP timeout blocked reliable suspend qualification, and
 native USB4 tunnelling still needs a physical test. The previous qualified
 image remains the default on the test machine.
-[Native test record](../../docs/evidence/omarchy-update-20261128.md#native-736-101-startup-and-displaylink-dma-buf-warning).
+[Hardware test data](https://github.com/johannhartmann/asus-proart-p16-rtx-spark-linux/blob/d8115b0a89090ff933749b5bcbd6220217ea340b/docs/evidence/omarchy-update-20261128.md#native-736-101-startup-and-displaylink-dma-buf-warning).

@@ -1,14 +1,10 @@
 # Platform driver status
 
-This table records implemented features and the bounded hardware results below.
-Check installed module identities and the recorded evidence separately. Builds,
-offline tests and firmware-ready notifications do not qualify audio or sleep.
-
 | Component | Implemented | Remaining work |
 | --- | --- | --- |
 | NPU/SROOT | Serialized secure upload, signed-container bounds checking, numerical task validation and native ACPI loading | Fresh-boot qualification of changed sources and upstream accelerator integration |
-| DSP | Secure load, bounded IPC, HiFi1 playback, primary HiFi5 capture, independent duplex owners, REINIT resume and checked native shutdown/reload | [7.3.6-10.1](evidence/omarchy-update-20261128.md#bounded-dl0-stop-capture) passed one s2idle cycle and a checked reload. The intermittent DL0 STOP timeout, full endpoint coverage and runtime autosuspend remain open. |
-| AFE | Firmware-described SRAM owner, PCM/IPC leases, checked ring/IRQ programming, playback/capture frontends and fixed-IRQ close lifetime fix | Two checked published-buffer retirement/reload cycles passed; complete endpoint and real PM qualification with matching DSP/provider |
+| DSP | Secure load, bounded IPC, HiFi1 playback, primary HiFi5 capture, independent duplex owners, REINIT resume and checked native shutdown/reload | [7.3.6-10.1](../ports/omarchy-7.3.6/README.md#native-qualification) passed one s2idle cycle and a checked reload. The intermittent DL0 STOP timeout, full endpoint coverage and runtime autosuspend remain open. |
+| AFE | Firmware-described SRAM owner, PCM/IPC leases, checked ring/IRQ programming, playback/capture frontends and fixed-IRQ close lifetime fix | Complete endpoint and repeated PM qualification with matching DSP/provider |
 | SCP | Read-only firmware log snapshots and bounded version/descriptor queries | Subsystem/API review and support for additional firmware ABIs |
 | Pluton | ACPI PFI transport and typed PCBI metadata queries | Other services, including firmware control and key operations |
 | SPI HID / ALS | ACPI IRQ/reset fixes, serialized report transactions, stream-only sensor matching and per-channel IIO scales | Maintainer dependency selection, target-tree testing and optical calibration |
@@ -43,22 +39,6 @@ The secondary HiFi5 has boot/PM support but no PCM stream. Firmware startup,
 `dsp_playback` and `dsp_capture` are opt-in. Native capture transport is
 implemented; beamforming and noise suppression are not established capabilities.
 
-## Recorded hardware evidence
-
-The detailed, versioned record is in [the audio review](audio-review.md);
-the required next tests are in [driver qualification](driver-qualification.md).
-
-| Tested artifact | Observed result | Qualification boundary |
-| --- | --- | --- |
-| NPU baseline, kernel `7.2.8-23-rtx-spark-npu`, srcversion `AA4C27A61D0319E02A71961` | 16 correct cuDLA outputs, including five reuse submissions | That baseline only; not a later provider or DSP resume path. |
-| DSP 0.1.22, AFE `417B4A1282694D05F8C7B04`, kernel `7.2.8-31-rtx-spark-npu` | S16_LE/S24_LE 48-kHz stereo transfer to SRAM, consumed-position notifications, restart/reopen/underrun recovery | Short playback transport/lifecycle tests; not all analog endpoints, capture or sleep. |
-| DSP 0.1.22, device-only PM test, boot `76a1c35d` | D3 acknowledged; D0 lost startup state and all three DSPs entered protected errors | Failed resume test, zero completed sleep cycles; not successful standby. |
-| DSP 0.1.23 REINIT correction and 0.1.24 capture/duplex source | Offline coverage and builds; three-core startup recorded separately in the audio review | REINIT resume, capture/duplex and post-wake audio/NPU need their own matching-artifact hardware qualification. |
-| DSP 0.1.24, AFE `537B927FCEADD3EADCDE612`, boot `acc75220` | Three cores ready and short silence playback; capture START failed with `EBUSY`, zero captured bytes | Failed capture test; AFE 0.1.25 corrects duplicate host activation but still needs fresh-boot capture/duplex qualification. |
-
-Local Linux 7.3 speaker routing/tuning results and the public PipeWire graph
-have separate validation boundaries. Neither qualifies the DSP candidate.
-
 ## Lifetime and diagnostic limits
 
 DSP publication retains operating DRAM, AFE SRAM and module/runtime-PM
@@ -71,8 +51,7 @@ lease. Failed or uncertain uploads retain staging and poison further requests.
 
 The v5 candidate adds explicit native D3/abandon and waits for all published
 DSP cores before reclamation. It requires the hardened SSPM kernel patch and
-AFE 0.1.27's separate memif/IRQ release checks. This is implemented but not yet
-hardware-qualified; a task ACK still grants no release permission.
+AFE memif/IRQ release checks. A task ACK alone does not authorize reclamation.
 
 Pluton exposes typed commands 4, 5 and 7 through `N1X_PLUTON_QUERY`. It builds
 requests in the kernel and validates complete replies. There is no raw

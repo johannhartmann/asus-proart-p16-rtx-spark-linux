@@ -35,8 +35,3 @@ python3 run_vm.py --kernel /path/to/patched-kernel-tree \
   --firmware /path/to/AAVMF --module /tmp/n1x-mmu-test/n1x_mmu_notifier_lock_test.ko \
   --output /tmp/mmu-fallback
 ```
-
-The [18 November evidence](../../../docs/evidence/mmu-notifier-lockdep-20261118.md)
-records the exact P16 source, patch, Image and module hashes and the three
-observed results. A physical P16 boot and real CUDA workload are separate
-qualification gates.

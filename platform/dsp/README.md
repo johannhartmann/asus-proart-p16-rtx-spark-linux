@@ -45,19 +45,6 @@ This implements the native non-RAW capture transport; beamforming and noise
 suppression are not proven firmware capabilities. This is not a SOF firmware port. See [the audio setup and validation
 guide](../../docs/audio.md) for the complete installation and exact limits.
 
-The helper-free desktop candidate requires DSP 0.1.26, AFE 0.1.27 and the board UCM package
-in `ucm/`. The UCM package preserves the installed vendor codec controls while
-declaring the single-playback restriction. AFE 0.1.27 validates firmware-owned
-capture START rather than reconfiguring its already-active IRQ. See
-[the qualification guide](../../docs/audio.md) for installation and recorded
-hardware results. Bounded native playback, capture and duplex runs have passed;
-complete reload and physical suspend/resume qualification remain open.
-The subsequent AFE 0.1.28 fix permits metadata reads during deferred DPCM
-START. AFE 0.1.29 reports competing DL0/DL1 opens as busy instead of unsupported;
-it preserves the existing firmware owner. The
-[suspend candidate](../../docs/suspend-candidate.md) records the bounded native
-results and the separate open START/resume qualification issues.
-
 ## System sleep
 
 Published firmware retains its runtime-autosuspend guard. The opt-in
@@ -195,9 +182,6 @@ interface is provided.
 Readiness and sleep admission reject retained boot, transport, power and
 primary-service errors, including faults observed after PM preparation. A ready
 component still does not establish card binding or PCM progress. The
-[audio review](../../docs/audio-review.md) records corrected ownership/cache
-defects, measured playback and the remaining capture, endpoint and resume
-qualification gaps. The
 [interface matrix](../../docs/platform-driver-status.md#current-dsp-interface-requirements)
 distinguishes SROOT v5 plus REINIT, PCM ABI 3 and AFE SRAM ABI 2.
 

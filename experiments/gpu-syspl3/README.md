@@ -1,8 +1,6 @@
 # SysPL3 experiment
 
-C/NVML controller, CUDA workload and telemetry from a bounded 5 W SysPL3
-reduction on the H7607BA. See [results and limitations](../../docs/gpu-power.md).
-This is a manual experiment, with no package or module integration.
+C/NVML controller and CUDA workload for a manual 5 W SysPL3 reduction on the H7607BA.
 
 Build and check without root:
 
@@ -30,12 +28,4 @@ separate watchdog restores the owned override on parent death or deadline.
 The temperature stop is 85 °C. These checks qualify neither a higher budget
 nor this address on another platform.
 
-`data/` contains the unmodified controller/workload telemetry and the final
-read-only register capture. `metadata.json` identifies the measured software
-and hashes the local source versions used in each hardware run. The published
-controller includes the subsequent memory-error watcher fix and replaces the
-local boot ID and username with compile-time gates. Machine UUIDs, binaries,
-firmware dumps and unrelated container logs are excluded.
-
-`kernel-check-full.json` records the broader post-run journal check. It includes
-the NVIDIA allocation failures missed by run-01's original Xid/GSP watcher.
+`data/` contains the input fixtures for `make analyze`.

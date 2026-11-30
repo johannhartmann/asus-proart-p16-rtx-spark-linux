@@ -54,7 +54,6 @@ The prepare/thread/late cases must abort PM; the resume error must return
 sysfs result. Inspect serial logs, not just the sysfs write status. Collect
 logs and bound guest lifetime externally (90 seconds used in the lab).
 
-On 14 November all five final worker cases passed on the exact kernel33 Image.
 The unpatched retained-writer model reproduced the circular dependency; its
 scoped-lock control left Lockdep enabled. These are hardware-free regression
 results, not native NVIDIA suspend/resume qualification.
