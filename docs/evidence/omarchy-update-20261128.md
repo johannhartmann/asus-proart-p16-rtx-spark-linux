@@ -567,9 +567,20 @@ booted and reported `asoc_ready=1` after reload. PipeWire and
 WirePlumber resumed. The one-second ALSA validation passed playback,
 capture and duplex at 48 kHz in both S16_LE and S24_LE. The four
 capture legs returned nonzero samples and their expected byte counts.
-Hyprland remained active with the internal panel and BenQ. A new
-s2idle test is pending. The reload clears the retained fault, and the
-reason for the original STOP timeout remains open.
+Hyprland remained active with the internal panel and BenQ.
+
+The next s2idle cycle entered at 08:56:31 and exited at 08:56:37.
+The successful suspend counter advanced to one. All three DSPs
+reported one retained cycle at D0, with matching pre- and post-sleep
+configuration. Hyprland and DisplayLinkManager kept the same process
+IDs, and both displays were active after wake.
+
+At 09:18:36, about 22 minutes after resume, DL0 STOP again timed out.
+No QGeeM disconnect or reattach was logged during this second fault.
+`NVDA8303:00` again reported `ipc_error=-110` and `asoc_ready=0`.
+This leaves normal audio operation as the remaining qualification
+issue for the boot default. The running module has the symbols to
+trace the STOP and mailbox transfer directly during a playback test.
 
 #### Recovery of the P16 FFmpeg NVENC command
 
