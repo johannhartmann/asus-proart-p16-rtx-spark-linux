@@ -527,9 +527,13 @@ refreshed polling but left the output connected. Version 1.23 emitted
 one output-destroy event, removed the output, refreshed polling once
 and issued no KMS commit to the removed device. All four Aquamarine
 tests and the installed Hyprland and hyprtoolkit relocation checks
-passed. The 1.23 package is built. Its live hotplug test, physical image
-confirmation, and suspend/resume are pending before changing the boot
-default.
+passed. Version 1.23 was installed and loaded by a new normal Hyprland
+session in the same 10.1 boot, with DisplayLinkManager running
+continuously. The internal panel and exactly one BenQ output at
+3840×2160 and 59.997 Hz were active. The next hotplug observation
+window expired before the dock disconnected. Live hotplug, physical
+image confirmation and suspend/resume are pending before changing the
+boot default.
 
 #### Recovery of the P16 FFmpeg NVENC command
 
