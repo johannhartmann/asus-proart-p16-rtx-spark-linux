@@ -560,6 +560,17 @@ Wi-Fi and Ethernet were connected. The boot standard remains
 **P16 NVIDIA 620 DRM + Suspend Test** pending a successful s2idle
 test on 7.3.6-10.1.
 
+The checked DSP/AFE reload then recovered the failed audio state in the
+same boot. The three native shutdown operations completed, the driver
+released the operating DMA and SRAM allocations, and all three cores
+booted and reported `asoc_ready=1` after reload. PipeWire and
+WirePlumber resumed. The one-second ALSA validation passed playback,
+capture and duplex at 48 kHz in both S16_LE and S24_LE. The four
+capture legs returned nonzero samples and their expected byte counts.
+Hyprland remained active with the internal panel and BenQ. A new
+s2idle test is pending. The reload clears the retained fault, and the
+reason for the original STOP timeout remains open.
+
 #### Recovery of the P16 FFmpeg NVENC command
 
 On the running `7.3.6-10-omarchy-p16` kernel with NVIDIA 620.70.06,
