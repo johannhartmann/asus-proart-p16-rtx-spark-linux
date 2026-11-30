@@ -530,10 +530,17 @@ tests and the installed Hyprland and hyprtoolkit relocation checks
 passed. Version 1.23 was installed and loaded by a new normal Hyprland
 session in the same 10.1 boot, with DisplayLinkManager running
 continuously. The internal panel and exactly one BenQ output at
-3840×2160 and 59.997 Hz were active. The next hotplug observation
-window expired before the dock disconnected. Live hotplug, physical
-image confirmation and suspend/resume are pending before changing the
-boot default.
+3840×2160 and 59.997 Hz were active.
+
+With 1.23 loaded, the QGeeM disconnected at 08:45:24. The kernel
+removed card2 and Hyprland removed the old output. On reconnect at
+08:45:38 the USB device number changed from 7 to 10. The same BenQ EDID
+returned on card1. The unchanged Hyprland process listed just the
+internal panel and the BenQ at 3840×2160, 59.997 Hz. CRTC 39 had an
+active framebuffer and there were no new DMA-BUF warnings. A few
+DRM damage-blob errors preceded the removal event. The commit loop
+and duplicate output seen with 1.22 were absent. Suspend/resume
+remains pending before changing the boot default.
 
 #### Recovery of the P16 FFmpeg NVENC command
 
