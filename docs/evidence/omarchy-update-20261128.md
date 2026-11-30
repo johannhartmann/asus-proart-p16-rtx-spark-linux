@@ -437,6 +437,39 @@ The final check found both outputs active in the same Hyprland process,
 and DisplayLinkManager reported zero service restarts. The unplug and
 resume checks remain pending.
 
+#### DisplayLink fix on the newer 7.3.6-10.1 root
+
+On 30 November, the verified `aquamarine 0.16.0-1.21` package was
+installed in Btrfs ID 274, `@nvidia620-omarchy-usb4-20261128`. Its
+installed library is byte-identical to the one driving the BenQ on
+the running system. The candidate has `p16-displaylink 6.4.0-4`,
+`ffmpeg-n1x-video 9.0.2-8`, and the NVENC session fix for NVIDIA
+620.70.06. Aquamarine, DisplayLink and FFmpeg passed their package
+file checks. Hyprland, hyprtoolkit, DisplayLinkManager and libevdi
+passed relocation checks. EVDI passed the candidate kernel's BTF
+check. Offline checks resolved the NVIDIA DRM,
+vfat, MediaTek Wi-Fi and zram module dependencies, found greetd and
+NetworkManager enabled, and resolved the local user.
+
+The Limine entry **Omarchy → linux-p16-platform-omarchy** was checked
+against the candidate UKI's BLAKE2b hash, embedded kernel and root
+configuration. Its explicit command line selects the same Btrfs
+subvolume as the UKI and sets `console=tty0`, `loglevel=7` and
+`systemd.show_status=yes`. The UKI contains the boot splash. The menu,
+EFI images and firmware boot order retained their hashes or values.
+The persistent default is **P16 NVIDIA 620 DRM + Suspend Test**.
+Both displays remained active in the running 7.3.6-10 session.
+
+DisplayLink starts masked on the newer root so the first native start
+can verify the internal desktop and network before activating the dock.
+After logging in, the local
+`build/recovery-dock/activate-hyprland-dock-10.1` helper checks the
+running root and kernel, the active Hyprland process and its
+Aquamarine library. It starts the DisplayLink service, checks for a
+4K EVDI framebuffer and restores the mask if the desktop or either
+output fails the check. This can run in the same boot, with the
+physical image confirmed on the BenQ before promoting the entry.
+
 #### Recovery of the P16 FFmpeg NVENC command
 
 On the running `7.3.6-10-omarchy-p16` kernel with NVIDIA 620.70.06,
