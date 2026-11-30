@@ -582,6 +582,22 @@ This leaves normal audio operation as the remaining qualification
 issue for the boot default. The running module has the symbols to
 trace the STOP and mailbox transfer directly during a playback test.
 
+#### Bounded DL0 STOP capture
+
+The checked maintenance helper reloaded DSP/AFE in the same boot.
+An eBPF trace correlated each DL0 STOP with its mailbox channel,
+command, token and completion wait. Direct ALSA playback tested a
+normal one-second drain and 16 explicit DROP operations. The DROP
+matrix used S16_LE and S24_LE, 256- and 1024-frame periods at 48 kHz,
+and 0, 1, 8 and 40 ms between explicit START and DROP. Each stream
+published three periods before START.
+
+All 17 STOP callbacks completed in 2.126–23.168 ms. All 34 STOP
+requests received the expected command and token on task 7 or 16.
+The DSP reported ready after the matrix. The intermittent timeout
+was not reproduced by direct ALSA playback and the boot default
+stays pending.
+
 #### Recovery of the P16 FFmpeg NVENC command
 
 On the running `7.3.6-10-omarchy-p16` kernel with NVIDIA 620.70.06,
