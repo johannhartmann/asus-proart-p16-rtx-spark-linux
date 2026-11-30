@@ -539,8 +539,26 @@ returned on card1. The unchanged Hyprland process listed just the
 internal panel and the BenQ at 3840×2160, 59.997 Hz. CRTC 39 had an
 active framebuffer and there were no new DMA-BUF warnings. A few
 DRM damage-blob errors preceded the removal event. The commit loop
-and duplicate output seen with 1.22 were absent. Suspend/resume
-remains pending before changing the boot default.
+and duplicate output seen with 1.22 were absent.
+
+The user requested one s2idle transition at 08:49:52 in the same boot.
+It aborted during device preparation. The kernel recorded zero
+successful suspends, one failure and errno `-131`
+(`ENOTRECOVERABLE`). The audio DSP at `NVDA8303:00` rejected retention.
+The first audio failure predates the suspend request. At 08:45:30,
+during the dock reconnect window, ALSA had returned `-110` from the
+DL0 STOP trigger. The subsequent DSP state reported `ipc_error=-110`,
+`primary_task_error=-110`, `primary_pcm_error=-110` and
+`asoc_ready=0`. The DSP prepare handler rejects retention with these
+latched faults. The precise reason for the STOP timeout is unverified.
+The actual-C DSP trigger and PM regression tests passed, including
+the modeled timeout and retention refusal.
+
+Hyprland, DisplayLinkManager and the boot ID stayed the same. After
+unlocking, both displays were active and the BenQ had a 4K framebuffer.
+Wi-Fi and Ethernet were connected. The boot standard remains
+**P16 NVIDIA 620 DRM + Suspend Test** pending a successful s2idle
+test on 7.3.6-10.1.
 
 #### Recovery of the P16 FFmpeg NVENC command
 
