@@ -1,5 +1,9 @@
 # NVIDIA kernel fixes
 
+For the current Omarchy 7.3.6-10.1 port, use the
+[NVIDIA 620.70.06 package](620/README.md). This page documents the shared
+DRM and PM fixes and the earlier NVIDIA 615.78.08 package.
+
 ## DRM master-drop recovery
 
 NVIDIA 615.78.08's `nv_drm_reset_input_colorspace()` returns directly after
@@ -21,9 +25,10 @@ records the resulting source hashes. It never reloads the active desktop GPU.
 Hardware qualification requires booting the matching bundle and checking DRM
 master transitions and suspend/resume without the earlier warning.
 
-For subsequent DKMS builds with the same vendor version, package revision 4 carries all three corrections. It is activated on the
-qualified kernel36 workstation. Install it after the matching native
-qualification on a new system:
+For legacy DKMS builds with NVIDIA 615.78.08, package revision 4 carries all
+three corrections. The kernel36 qualification used this package. To reproduce
+that configuration with the matching vendor release, run these commands from
+the repository root.
 
 ```sh
 cd platform/nvidia
@@ -75,9 +80,9 @@ that failure. With the UVM correction, the
 [17 November native sequence](../../docs/evidence/kernel36-native-20261117.json)
 passed physical sleep, audio/NPU operation after resume and two device-only
 cycles with retained CUDA allocations. Four UVM callback returns were successful
-and Lockdep remained enabled. The normal default now selects kernel36.
+and Lockdep remained enabled. Kernel36 was promoted after that test.
 
-The installed global package is **revision 4**, carrying all three fixes. The
+The legacy global package is **revision 4**, carrying all three fixes. The
 candidate builder includes those same patches. Installing their configuration
 preserves loaded modules; future DKMS builds use the version-scoped corrections.
 Do not unload an active desktop GPU, reset Lockdep or mix different kernel/BTF

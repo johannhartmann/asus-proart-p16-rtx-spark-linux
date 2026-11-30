@@ -1,8 +1,8 @@
 # DSP audio release blockers
 
-The candidate is not qualified for normal default-boot deployment. Firmware
-acceptance, component registration and acknowledged commands do not establish
-sample consumption, correct output or working suspend/resume.
+This review records the earlier DSP implementation and its Linux 7.2.8
+qualification. The [current audio guide](audio.md) covers the 7.3.6-10.1
+results and the intermittent DL0 STOP timeout.
 
 ## Corrected implementation defects
 

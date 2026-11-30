@@ -5,6 +5,10 @@ until a matching candidate has passed its own fresh-boot tests. A build or
 portable sanitizer test is not hardware qualification. Never force-unload a
 published DSP or drop its DMA/provider references to obtain a passing test.
 
+Use the [Omarchy 7.3.6 port guide](../ports/omarchy-7.3.6/README.md) to build the
+current kernel and matching driver bundle. The numbered 7.2.8 records and
+debug-build commands below reproduce earlier test configurations.
+
 ## Recorded baseline
 
 On 2026-11-09, kernel `7.2.8-23-rtx-spark-npu` and the installed NPU module
@@ -107,6 +111,8 @@ Kernel34 and recovery23 remain available; kernel35 and its three packages are
 retired. The existing ACPI bytes and power profile are preserved.
 
 ## Reproducible candidates
+
+These debug commands build the numbered Linux 7.2.8 candidates.
 
 The automatic ASoC DSP audio candidate requires NPU provider source
 [`3ea7a7f80e40b24026da3c100c75ca18ed9672f2`](https://github.com/johannhartmann/n1x-npu-linux/commit/3ea7a7f80e40b24026da3c100c75ca18ed9672f2)

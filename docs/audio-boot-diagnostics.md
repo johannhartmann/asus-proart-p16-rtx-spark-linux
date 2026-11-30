@@ -1,10 +1,13 @@
 # Audio test boot failure, repair and verification
 
+This record covers the Linux 7.2.8 test boots. The [current audio guide](audio.md)
+starts with the Omarchy 7.3.6-10.1 results.
+
 **Native kernel31 boot succeeded on 13 November 2026 after the split-BTF repair.**
 The first checked DSP/AFE unload/reload and device-only PM tests also succeeded
 later that morning. Two reload cycles passed PCM and numerical NPU checks;
-real s2idle and clean Lockdep qualification remain pending. Kernel23 is still
-the preserved default and recovery baseline.
+real s2idle and clean Lockdep qualification were pending at that point.
+Kernel23 was the default and recovery baseline for these tests.
 
 On 12 November, selecting `RTX-Spark-Audio-Test` produced an immediate black
 screen that remained for ten minutes. The failed attempt did not leave a

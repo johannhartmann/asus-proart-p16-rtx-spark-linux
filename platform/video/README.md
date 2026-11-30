@@ -1,11 +1,12 @@
-# N1X FFmpeg codec candidate
+# N1X FFmpeg codec package
 
-On the P16, `ffmpeg-n1x` automatically uses the installed
+Starting with `ffmpeg-n1x-video 9.0.2-8`, `ffmpeg-n1x` automatically uses the installed
 [version-gated session correction](../nvidia/620/nvenc/PKGBUILD).
 The correction applies to the affected NVIDIA 620.70.06 build and works
 with `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc`.
 All three completed independent decode checks at 1280×720.
-[Native results](../../docs/evidence/nvidia620-native-20261127.md#nvenc-session-handle-correction-on-6207006).
+[Native 7.3.6-10.1 results](../../docs/evidence/omarchy-update-20261128.md#native-736-101-startup-and-displaylink-dma-buf-warning)
+and [original session correction](../../docs/evidence/nvidia620-native-20261127.md#nvenc-session-handle-correction-on-6207006).
 
 ```sh
 ffmpeg-n1x -i input.mkv -c:v h264_nvenc -c:a copy output.mkv
@@ -51,15 +52,10 @@ verifies compiled features only. Run the [media qualification](../../missing_par
 on the exact installed candidate before deploying it as a default or claiming
 an application uses NVENC/NVDEC.
 
-On the P16 with NVIDIA 615.78.08, this candidate exposes all three NVENC
-encoders but `h264_nvenc` cannot open a session: `OpenEncodeSessionEx failed:
-incompatible client key (21)`. The [raw log](../../docs/evidence/n1x-media-20261118/nvenc-h264.log)
-is retained. The system FFmpeg's Vulkan Video encoders successfully produced
-H.264, HEVC, and AV1 on this machine; they are a separate Linux API and do not
-establish that the NVENC API works. The results below record the original
-615.78.08 behavior before the 620.70.06 correction.
-The [installed NVENC check](../../docs/evidence/n1x-media-20261118/installed-nvenc/installed-nvenc.json)
-confirms error 21 for H.264, HEVC and AV1 with `/usr/bin/ffmpeg-n1x`.
+On the earlier NVIDIA 615.78.08 setup, the three NVENC encoders returned
+error 21, `incompatible client key`, when opening a session. The system FFmpeg's
+Vulkan Video encoders produced H.264, HEVC and AV1 on that setup.
+[Historical NVENC result](../../docs/evidence/n1x-media-20261118/installed-nvenc/installed-nvenc.json).
 
 The selected configure flags keep core FFmpeg codecs and link the existing
 system x264, x265 and libvpx libraries for test fixtures. Other distribution

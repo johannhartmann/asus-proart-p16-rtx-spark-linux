@@ -1,11 +1,14 @@
 # Suspend and deferred audio START corrections
 
+This document records the Linux 7.2.8 integration and its November 2026 tests.
+For the current Omarchy port, see the [7.3.6-10.1 results](../ports/omarchy-7.3.6/README.md#native-qualification).
+
 These changes address independent source/configuration defects. They
 must be qualified together; passing a build or a VM test does not establish
 physical suspend/resume on the workstation.
 
-The qualified running kernel is **`7.2.8-36-rtx-spark-npu`**, now selected by
-the normal **`Omarchy/linux-p16-platform-36`** default. Driver package **7.2.8-36.1** includes
+The qualified kernel for this test series was **`7.2.8-36-rtx-spark-npu`**,
+selected at the time by **`Omarchy/linux-p16-platform-36`**. Driver package **7.2.8-36.1** included
 AFE 0.1.29, the PCIe/SDHCI corrections and the NVIDIA UVM lock-order fix.
 The [17 November native record](evidence/kernel36-native-20261117.json) covers:
 
@@ -30,7 +33,7 @@ kernel36 boot reported recursive `mmap_lock` acquisition in
 reproduces the Lockdep warning and its disabling effect with the original
 Image. A small kernel-core candidate keeps Lockdep active in EFI/KVM while
 retaining the normal registration path. This is not a native qualification:
-the running kernel and NVIDIA modules are still the earlier kernel36/615
+that boot still used the earlier kernel36/615
 bundle, and post-warning sleep tests cannot count as clean Lockdep passes.
 
 The retained-context collector initially targeted compiler-renamed symbols and
@@ -244,13 +247,14 @@ MMU notifier paths, PCIe/SDHCI hot removal including guest `pm_test=platform`,
 and NVIDIA UVM PM lock order with a positive control. The bundle has not been
 selected for a native boot. It was subsequently installed as an additional
 [kernel37 boot entry](evidence/kernel37-staged-20261118.md) with all 13 driver
-module hashes restored after generic DKMS ran. The default remains kernel36;
-physical sleep and real GPU/media workloads on kernel37 remain unqualified.
+module hashes restored after generic DKMS ran. Kernel36 remained the default
+at that stage. The kernel37 work stopped before physical sleep and GPU/media
+qualification.
 
 ## Deployment gate
 
-Keep the working kernel34 and recovery images. Build all changes into one
-separately named candidate, rebuild every external module against its exact
+The kernel37 plan kept the working kernel34 and recovery images and built all
+changes into a separately named candidate. Rebuild every external module against its exact
 vmlinux, and verify split BTF, the EFI image and menu hashes. Run the EFI/KVM
 boot/module, real bus notifier, PM-owner failure-unwind and freezer regressions
 before installing a complete candidate. Do not change the power profile.
@@ -261,8 +265,8 @@ audio/NPU operation, with Lockdep enabled throughout. Physical sleep remains
 unverified until that transaction succeeds. A reboot solely for an incremental
 audio test or to clear a warning is not a deployment gate.
 
-The global DKMS configuration **`n1x-nvidia-drm-fix 615.78.08-4`** is now
-installed with DRM, PM-owner and UVM patches. Its package contents, source
+The kernel36 deployment installed the global DKMS configuration
+**`n1x-nvidia-drm-fix 615.78.08-4`** with DRM, PM-owner and UVM patches. Its package contents, source
 checksums and clean application to the pinned vendor source were checked.
 Configuration activation changed future DKMS builds and preserved the loaded
 NVIDIA modules. The complete candidate builder also applies all three patches.

@@ -1,7 +1,6 @@
-# NVIDIA 620 test package for the N1X
+# NVIDIA 620 kernel fixes for the N1X
 
-This recipe packages the repository's DRM colorspace, PM notifier and UVM PM
-lock-order patches for the ARM64 distribution's
+This recipe packages the P16 DRM and suspend patches for the ARM64 distribution's
 `nvidia-open-dkms 620.70.06`. It installs a version-scoped
 `/etc/dkms/nvidia-620.70.06.conf`, so DKMS applies the patches without
 editing vendor source in place. The patch files are symlinks to the shared
@@ -30,8 +29,10 @@ Build with `makepkg --verifysource` and `makepkg`. For offline packaging
 without the matching host dependency installed, use `makepkg --nodeps`.
 The package conflicts with the 615 fix package and requires a 620 root
 with matching `nvidia-utils` and DKMS packages.
-The prebuilt 620 platform module bundle is separate; see the
-[offline receipt](../../../docs/evidence/n1x-media-20261118/nvenc-620-kernel38-offline.json).
+The [current 7.3.6-10.1 port](../../../ports/omarchy-7.3.6/README.md) builds the
+matched NVIDIA modules with this series and seven Omarchy display patches.
+The [kernel38 offline receipt](../../../docs/evidence/n1x-media-20261118/nvenc-620-kernel38-offline.json)
+covers the earlier platform bundle.
 The separate [NVENC session correction](nvenc/PKGBUILD) provides
 `p16-nvenc-run` for the affected 620.70.06 userspace build. Its native
 acceptance covers H.264, HEVC and AV1 in FFmpeg.
