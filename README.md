@@ -30,7 +30,7 @@ See the [driver architecture](docs/kernel-driver-architecture.md) for module bou
 
 ## Recovery
 
-Keep a working kernel, its matching modules and its Limine entry. On the test machine, **P16 NVIDIA 620 DRM + Suspend Test** is the working default, **Omarchy → linux-p16-platform-omarchy** selects 7.3.6-10.1, and **Omarchy-P16-Recovery** is the separate recovery entry. [Package updates and recovery](docs/update-safe.md)
+On the test machine, **Omarchy → linux-p16-platform-omarchy** is the default and starts 7.3.6-10.1. **Omarchy-P16-Recovery** starts the working kernel38 fallback with its own Btrfs root and matching NVIDIA 620.70.06 packages. [Package updates and recovery](docs/update-safe.md)
 
 ## Sources and licenses
 

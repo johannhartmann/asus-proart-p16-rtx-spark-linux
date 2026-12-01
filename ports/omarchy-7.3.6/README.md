@@ -68,7 +68,7 @@ UKI and that the image hashes match before selecting the candidate.
 
 ## Native qualification
 
-The test machine boots the candidate through **Omarchy → linux-p16-platform-omarchy**.
+The test machine defaults to **Omarchy → linux-p16-platform-omarchy**.
 After login, check the running release and root before attributing results to
 this port.
 
@@ -83,6 +83,6 @@ Aquamarine 0.16.0-1.23 passed QGeeM disconnect and reconnect with one BenQ
 output at 3840×2160 and 60 Hz. NVENC and NVDEC passed bounded H.264, HEVC and
 AV1 checks. One s2idle cycle completed with all three audio DSPs returning to
 D0. A later DL0 STOP timeout blocked reliable suspend qualification, and
-native USB4 tunnelling still needs a physical test. The previous qualified
-image remains the default on the test machine.
+native USB4 tunnelling still needs a physical test. Select
+**Omarchy-P16-Recovery** to use the working kernel38 fallback.
 [Hardware test data](https://github.com/johannhartmann/asus-proart-p16-rtx-spark-linux/blob/d8115b0a89090ff933749b5bcbd6220217ea340b/docs/evidence/omarchy-update-20261128.md#native-736-101-startup-and-displaylink-dma-buf-warning).

@@ -29,12 +29,11 @@ menu entries too. Verify a proposed menu and all retained image hashes before
 unlinking old images. Keep any diagnostic archives outside `/boot` and allow
 space for another complete UKI while an update is being written.
 
-The test machine stages [Omarchy 7.3.6-10.1](../ports/omarchy-7.3.6/README.md)
+The test machine defaults to [Omarchy 7.3.6-10.1](../ports/omarchy-7.3.6/README.md)
 under **Omarchy → linux-p16-platform-omarchy** with NVIDIA 620.70.06.
-**P16 NVIDIA 620 DRM + Suspend Test** is the previous working default while
-intermittent audio errors are still being investigated. Keep the separate
-**Omarchy-P16-Recovery** entry. Use the official Limine tools to preserve
-OS-group and kernel metadata for entry regeneration and Snapper synchronization.
+**Omarchy-P16-Recovery** starts the working kernel38 fallback from a separate
+Btrfs root. Verify that root’s kernel and modules against its recovery UKI.
+Keep the managed Omarchy group for kernel updates and Snapper.
 
 After a DKMS transaction, verify the on-disk and embedded UKI module identities. The 7.3.6 port uses release-specific overrides for NVIDIA, ALS and SPI HID.
 
@@ -53,7 +52,7 @@ Copy the actual working UKI to a separate filename and keep its kernel packages,
 Preserve the working `default_entry`, keep the boot menu visible and back up `/boot/limine.conf`. If the candidate fails, select the recovery entry. If the menu fails, restore the saved menu and UKI from an ARM64 rescue system. The [fallback build recipe](../kernel/PKGBUILD) still shares patches with the current port.
 
 ```sh
-pkexec --disable-internal-agent /usr/bin/python3 "$(realpath scripts/verify-boot.py)" --acpi-mode legacy
+pkexec --disable-internal-agent /usr/bin/p16-platform-update-check --image /boot/EFI/Linux/omarchy_linux-p16-platform-omarchy.efi
 ```
 
 ## Package ownership
