@@ -1,0 +1,20 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+ui=/usr/share/omarchy/default/splash/ui
+logo=/etc/mayflower-boot/Logo.qml
+system=/etc/systemd/system/greetd.service.d/30-mayflower-branding.conf
+loader=/usr/local/bin/quickshell
+fail() { echo "Mayflower: $*" >&2; exit 1; }
+
+grep -Eq '^[[:space:]]*Logo[[:space:]]*\{' "$ui/Splash.qml" || fail 'shared splash no longer uses Logo.qml'
+for name in shell greeter; do
+    grep -Eq '^[[:space:]]*Splash[[:space:]]*\{' "$ui/$name.qml" || fail "$name no longer uses Splash.qml"
+done
+grep -Fq '"/default/splash/ui/Logo.qml"' /usr/share/omarchy/shell/startup-cover.qml ||
+    fail 'desktop startup cover moved its logo'
+cmp -s "$logo" /etc/mayflower-boot/default/splash/ui/Logo.qml || fail 'desktop logo overlay missing'
+grep -Fxq "BindReadOnlyPaths=$logo:$ui/Logo.qml" "$system" || fail 'greeter logo overlay missing'
+grep -Fq 'ExecStartPre=/usr/local/lib/p16-mayflower/check-ui' "$system" || fail 'greeter validation missing'
+[[ -x $loader && -s /etc/mayflower-boot/logo.png && -s /etc/mayflower-boot/efi-logo.bmp ]] ||
+    fail 'branding files are incomplete'

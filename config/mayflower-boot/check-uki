@@ -1,0 +1,23 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+# mkinitcpio supplies the kernel, the generated initramfs, then the UKI.
+(( $# >= 2 )) || { echo 'Mayflower: missing build output' >&2; exit 1; }
+image=${!#}
+case ${KERNELVERSION:-} in
+    *-omarchy-p16) ;;
+    *) exit 0 ;;
+esac
+/usr/local/lib/p16-mayflower/check-ui
+[[ $image == *.efi ]] || { echo 'Mayflower: expected a UKI' >&2; exit 1; }
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+brand=/etc/mayflower-boot
+objcopy --dump-section ".splash=$scratch/logo.bmp" --dump-section ".initrd=$scratch/initrd" "$image" "$scratch/copy.efi"
+cmp -s -n "$(stat -c %s "$brand/efi-logo.bmp")" "$brand/efi-logo.bmp" "$scratch/logo.bmp" ||
+    { echo 'Mayflower: wrong EFI logo' >&2; exit 1; }
+mkdir "$scratch/root"
+(cd "$scratch/root" && lsinitcpio -x "$scratch/initrd" >/dev/null)
+cmp "$brand/logo.png" "$scratch/root/etc/mayflower-boot/logo.png"
+cmp "$brand/Logo.qml" "$scratch/root/usr/lib/omarchy-splash/ui/Logo.qml"
+echo 'Mayflower: EFI, graphical unlock and greeter branding verified'

@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+package=linux-p16-platform-omarchy
+/usr/local/lib/p16-mayflower/check-ui
+limine-mkinitcpio "$package"
+image=/boot/EFI/Linux/omarchy_${package}.efi
+release=$(pacman -Ql "$package" | sed -n 's|.* /usr/lib/modules/\([^/]*\)/modules.builtin$|\1|p')
+KERNELVERSION=$release /usr/local/lib/p16-mayflower/check-uki /dev/null "$image"

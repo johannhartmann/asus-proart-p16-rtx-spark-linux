@@ -55,6 +55,21 @@ Preserve the working `default_entry`, keep the boot menu visible and back up `/b
 pkexec --disable-internal-agent /usr/bin/p16-platform-update-check --image /boot/EFI/Linux/omarchy_linux-p16-platform-omarchy.efi
 ```
 
+## Mayflower branding
+
+The EFI splash, graphical disk unlock and greeter use the local
+`/etc/mayflower-boot/logo.png`. On the P16, apply the
+[branding configuration](../config/mayflower-boot/install) from the repository root.
+
+```sh
+pkexec --disable-internal-agent /usr/bin/bash "$(realpath config/mayflower-boot/install)"
+```
+
+The mkinitcpio post hook verifies the EFI bitmap and the embedded unlock
+logo before Limine receives a replacement UKI. The greetd drop-in applies
+the same logo inside its service namespace. The startup cover uses it through
+the local Quickshell launcher.
+
 ## Package ownership
 
 `packages/Makefile` stages explicit source manifests for its default policy

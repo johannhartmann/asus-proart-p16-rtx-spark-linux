@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+
+build() {
+    local ui=/usr/lib/omarchy-splash/ui
+    if [[ ! -s $BUILDROOT$ui/Logo.qml || ! -s $BUILDROOT$ui/Splash.qml ]]; then
+        error "Mayflower: Omarchy splash layout is unsupported"
+        return 1
+    fi
+    add_file /etc/mayflower-boot/Logo.qml "$ui/Logo.qml" 644
+    add_file /etc/mayflower-boot/logo.png
+}

@@ -1,0 +1,14 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = omarchy-settings*
+Target = omarchy-dev
+Target = omarchy
+Target = plymouth*
+
+[Action]
+Description = Verifying and rebuilding Mayflower boot branding...
+When = PostTransaction
+Depends = limine-mkinitcpio-hook
+Exec = /usr/local/lib/p16-mayflower/refresh

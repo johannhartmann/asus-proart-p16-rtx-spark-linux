@@ -1,0 +1,12 @@
+#!/usr/bin/bash
+# Keep the rest of the shell on the normal Omarchy tree.
+set -euo pipefail
+for arg in "$@"; do
+    if [[ $arg == "${OMARCHY_PATH:-/usr/share/omarchy}/shell/startup-cover.qml" ]]; then
+        /usr/local/lib/p16-mayflower/check-ui
+        export OMARCHY_PATH=/etc/mayflower-boot
+        export OMARCHY_STARTUP_COVER_IMAGE=
+        break
+    fi
+done
+exec /usr/bin/quickshell "$@"

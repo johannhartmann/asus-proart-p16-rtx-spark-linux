@@ -1,0 +1,62 @@
+#!/usr/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin
+[[ $EUID == 0 ]] || exit 1
+package=linux-p16-platform-omarchy
+release=$(uname -r)
+[[ $release == *-omarchy-p16 && $(cat "/usr/lib/modules/$release/pkgbase") == "$package" ]]
+config=$(dirname "$(realpath "$0")")
+repo=$(realpath "$config/../..")
+brand=/etc/mayflower-boot
+loader=/usr/local/bin/quickshell
+private=/usr/local/lib/p16-mayflower
+main=/boot/EFI/Linux/omarchy_${package}.efi
+recovery=/boot/EFI/Linux/p16_nvidia620_kernel38_r3.efi
+backup=$(mktemp -d /var/lib/p16-platform/mayflower.XXXXXXXX)
+trap 'echo "Mayflower backup and build output: $backup"' EXIT
+[[ -s $brand/logo.png && -s $main && -s $recovery ]]
+if [[ -e $loader ]]; then cmp -s "$config/quickshell" "$loader"; fi
+# Copies live on the encrypted root and do not consume EFI space.
+cp /boot/limine.conf "$main" "$backup/"
+cp /etc/pacman.conf /etc/pacman.d/hooks/80-mayflower-boot.hook "$backup/"
+recovery_hash=$(sha256sum "$recovery")
+
+install -Dm644 "$config/Logo.qml" "$brand/Logo.qml"
+install -Dm644 "$config/Logo.qml" "$brand/default/splash/ui/Logo.qml"
+magick "$brand/logo.png" -resize 800x -alpha remove -alpha off -type TrueColor "BMP3:$backup/mayflower.bmp"
+install -Dm644 "$backup/mayflower.bmp" "$brand/efi-logo.bmp"
+install -Dm644 "$config/initcpio-install" /etc/initcpio/install/p16-mayflower
+install -Dm644 "$config/initcpio.conf" /etc/mkinitcpio.conf.d/zzzz-mayflower.conf
+install -Dm644 "$config/limine.conf" /etc/limine-entry-tool.d/zzzz-mayflower.conf
+install -Dm644 "$config/greetd.conf" /etc/systemd/system/greetd.service.d/30-mayflower-branding.conf
+install -Dm755 "$config/check-ui" "$private/check-ui"
+install -Dm755 "$config/check-uki" "$private/check-uki"
+install -Dm755 "$config/refresh" "$private/refresh"
+install -Dm755 "$config/quickshell" "$loader"
+ln -sfn "$private/check-uki" /etc/initcpio/post/00-p16-mayflower
+"$private/check-ui"
+systemctl daemon-reload
+systemd-run --wait --pipe --collect --quiet \
+  -p "BindReadOnlyPaths=$brand/Logo.qml:/usr/share/omarchy/default/splash/ui/Logo.qml" \
+  /usr/bin/cmp "$brand/Logo.qml" /usr/share/omarchy/default/splash/ui/Logo.qml
+
+/usr/lib/limine/limine-entry-tool --get-cmdline "$package" | tail -n 1 > "$backup/cmdline"
+[[ -s $backup/cmdline ]]
+mkdir "$backup/staged"
+candidate="$backup/staged/${package}.efi"
+mkinitcpio --kernel "$release" --cmdline "$backup/cmdline" --uki "$candidate" --splash "$brand/efi-logo.bmp"
+/usr/bin/p16-platform-update-check --image "$candidate"
+[[ $(sha256sum "$recovery") == "$recovery_hash" ]]
+cmp /boot/limine.conf "$backup/limine.conf"
+# Limine computes the image digest and updates the managed entry.
+limine-entry-tool --add-uki "$package" "$candidate" --comment "Kernel version: $release"
+cmp "$candidate" "$main"
+[[ $(sha256sum "$recovery") == "$recovery_hash" ]]
+grep -Fxq "default_entry: Omarchy/$package" /boot/limine.conf
+# Update the local hook after the first validated image is installed.
+install -Dm644 "$config/pacman.hook" /etc/pacman.d/hooks/80-mayflower-boot.hook
+if ! pacman-conf NoUpgrade | grep -Fxq 'etc/pacman.d/hooks/80-mayflower-boot.hook'; then
+    sed -i '/^\[options\]$/a NoUpgrade = etc/pacman.d/hooks/80-mayflower-boot.hook' /etc/pacman.conf
+fi
+pacman-conf NoUpgrade | grep -Fxq 'etc/pacman.d/hooks/80-mayflower-boot.hook'
+echo 'Mayflower: verified UKI published; no services restarted'
