@@ -1,6 +1,6 @@
 # Omarchy 7.3.6 for the ASUS ProArt P16
 
-The target release is `7.3.6-10.1-omarchy-p16`. The base is Omarchy's signed
+The target release is `7.3.6-10.2-omarchy-p16`. The base is Omarchy's signed
 ARM64 kernel package `linux-omarchy 7.3.6-10` and the exact packaging tree
 identified by its `.BUILDINFO` recipe digest.
 The release and input digests are pinned in [sources.json](../../sources.json).
@@ -15,6 +15,7 @@ The [overlay series](series) applies the P16 changes to the pinned Omarchy sourc
 | Audio | In-tree AFE SRAM, SoundWire machine and SSPM paths with the P16 corrections. Build the packaged DSP consumer and its SROOT provider against the new ABI. |
 | Input and telemetry | In-tree ACPI SPI-HID and ambient light sensor, ASUS WMI modules, and rebuilt SCP, Pluton and SPBM modules. |
 | Camera and resume | Keep the bounded UVC DMA allocations, PCIe hotplug resume, SDHCI IRQ ownership and Lockdep fixes. |
+| Suspend | Coordinated N1X s2idle and earlier LPS0 notifications for the EC. The platform and firmware checks govern admission. |
 | NVIDIA | Rebuild the five 620.70.06 modules with the existing P16 patch package and Omarchy's seven display patches. Retain the corresponding NVIDIA userspace, Tegra EGL component and NVENC launcher. |
 | DisplayLink dock | Build the ARM64 DisplayLinkManager and EVDI package and the P16 Aquamarine package for Hyprland. |
 
@@ -68,7 +69,9 @@ UKI and that the image hashes match before selecting the candidate.
 
 ## Native qualification
 
-The test machine defaults to **Omarchy → linux-p16-platform-omarchy**.
+The test machine defaults to **Omarchy → linux-p16-platform-omarchy**
+on `7.3.6-10.1-omarchy-p16`. Use a separate root and entry for the 10.2
+suspend candidate until physical qualification.
 After login, check the running release and root before attributing results to
 this port.
 
@@ -82,7 +85,8 @@ Hyprland, Wi-Fi and Ethernet started. DisplayLink 6.4.0-4 with
 Aquamarine 0.16.0-1.23 passed QGeeM disconnect and reconnect with one BenQ
 output at 3840×2160 and 60 Hz. NVENC and NVDEC passed bounded H.264, HEVC and
 AV1 checks. One s2idle cycle completed with all three audio DSPs returning to
-D0. A later DL0 STOP timeout blocked reliable suspend qualification, and
-native USB4 tunnelling still needs a physical test. Select
+D0. The EC GPIO caused an immediate resume in a later 10.1 test. The 10.2
+candidate needs a sustained suspend test and an intentional wake. The DL0
+STOP timeout and native USB4 tunnelling also remain open. Select
 **Omarchy-P16-Recovery** to use the working kernel38 fallback.
 [Hardware test data](https://github.com/johannhartmann/asus-proart-p16-rtx-spark-linux/blob/d8115b0a89090ff933749b5bcbd6220217ea340b/docs/evidence/omarchy-update-20261128.md#native-736-101-startup-and-displaylink-dma-buf-warning).

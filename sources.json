@@ -5,7 +5,7 @@
     "path": "pkgbuilds/linux-omarchy-aarch64",
     "port": "ports/omarchy-7.3.6",
     "version": "7.3.6-10",
-    "release": "7.3.6-10.1-omarchy-p16",
+    "release": "7.3.6-10.2-omarchy-p16",
     "recipe_sha256": "8cacf044b0f3616da4b307a550fbfc7d74cf21cbf6dc0a4463e0b12df6eec9d7",
     "config_sha256": "de9d0bf1fc17a49e63c3737964ec5571501497ba8fd72214012e3f17555d39ea",
     "headers_sha256": "5e3670786b9ff41c39cd12703d6c11e748e9aeadc5bfe45d9cd9f7692930ce15",

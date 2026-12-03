@@ -17,3 +17,10 @@ kernel/pciehp-reset-lock-order.patch
 kernel/mmu-interval-notifier-might-lock.patch
 kernel/uvc-urb-dma-segment-limit.patch
 ports/omarchy-7.3.6/usb4-pm-link-outside-acpi-lookup.patch
+ports/omarchy-7.3.6/pciehp-p16-bounded-resume-identity-retry.patch
+improvements/kernel/1122-n1x-coordinated-suspend-only.patch
+improvements/kernel/1123-soc-mediatek-p16-lps0-late-timing.patch
+improvements/kernel/1124-n1x-p16-automatic-admission.patch
+improvements/kernel/1125-acpi-n1x-preserve-drips-fallback-latency.patch
+improvements/kernel/1126-acpi-n1x-p16-bios305-lpi-profiles.patch
+improvements/kernel/1127-acpi-n1x-saturate-drips-fallback-latency.patch
