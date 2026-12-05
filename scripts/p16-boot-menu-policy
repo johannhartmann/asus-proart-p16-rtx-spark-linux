@@ -9,8 +9,10 @@ menu=/boot/limine.conf
 mapfile -t defaults < <(sed -n 's/^default_entry:[[:space:]]*//p' "$menu")
 [[ ${#defaults[@]} == 1 ]] || { echo 'Expected one Limine default' >&2; exit 1; }
 desired=${defaults[0]}
+managed=false
 case $desired in
-    Omarchy-P16|Omarchy-P16-Recovery|Omarchy/linux-p16-platform|Omarchy/linux-p16-platform-*) ;;
+    'Omarchy/ASUS ProArt P16'|Omarchy/linux-p16-platform|Omarchy/linux-p16-platform-*) managed=true ;;
+    Omarchy-P16|Omarchy-P16-Recovery) ;;
     *) echo "Unmanaged default preserved: $desired"; exit 0 ;;
 esac
 # Emit the full entry name beside each image. Never remove unrelated entries.
@@ -50,7 +52,7 @@ while IFS=$'\t' read -r entry token; do
     if [[ $entry == Omarchy-P16-Recovery ]]; then recovery_count=$((recovery_count + 1)); recovery_valid=$valid; fi
 done < "$view"
 [[ $selected_count == 1 && $recovery_count == 1 ]] || exit 1
-if $selected_valid && [[ $desired == Omarchy/linux-p16-platform* ]]; then
+if $selected_valid && $managed; then
     selected_path=$(awk -F '\t' -v name="$desired" '$1==name {print $2}' "$view")
     selected_path=${selected_path#boot\(\):}; selected_path=${selected_path%%#*}
     /usr/bin/p16-platform-update-check --image "/boot$selected_path" || selected_valid=false

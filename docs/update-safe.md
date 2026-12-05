@@ -29,8 +29,9 @@ menu entries too. Verify a proposed menu and all retained image hashes before
 unlinking old images. Keep any diagnostic archives outside `/boot` and allow
 space for another complete UKI while an update is being written.
 
-The test machine defaults to [Omarchy 7.3.6-10.1](../ports/omarchy-7.3.6/README.md)
-under **Omarchy → linux-p16-platform-omarchy** with NVIDIA 620.70.06.
+The test machine defaults to [Omarchy 7.3.6-10.2](../ports/omarchy-7.3.6/README.md)
+under **Omarchy → ASUS ProArt P16** with NVIDIA 620.70.06. The entry keeps
+`kernel-id=linux-p16-platform-omarchy` so Limine updates it in place.
 **Omarchy-P16-Recovery** starts the working kernel38 fallback from a separate
 Btrfs root. Verify that root’s kernel and modules against its recovery UKI.
 Keep the managed Omarchy group for kernel updates and Snapper.

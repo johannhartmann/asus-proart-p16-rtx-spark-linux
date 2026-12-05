@@ -69,9 +69,8 @@ UKI and that the image hashes match before selecting the candidate.
 
 ## Native qualification
 
-The test machine defaults to **Omarchy → linux-p16-platform-omarchy**
-on `7.3.6-10.1-omarchy-p16`. Use a separate root and entry for the 10.2
-suspend candidate until physical qualification.
+The test machine defaults to **Omarchy → ASUS ProArt P16**
+on `7.3.6-10.2-omarchy-p16`.
 After login, check the running release and root before attributing results to
 this port.
 
@@ -81,12 +80,7 @@ findmnt -no SOURCE /
 pacman -Q linux-p16-platform-omarchy linux-p16-platform-omarchy-drivers-nvidia620 nvidia-utils
 ```
 
-Hyprland, Wi-Fi and Ethernet started. DisplayLink 6.4.0-4 with
-Aquamarine 0.16.0-1.23 passed QGeeM disconnect and reconnect with one BenQ
-output at 3840×2160 and 60 Hz. NVENC and NVDEC passed bounded H.264, HEVC and
-AV1 checks. One s2idle cycle completed with all three audio DSPs returning to
-D0. The EC GPIO caused an immediate resume in a later 10.1 test. The 10.2
-candidate needs a sustained suspend test and an intentional wake. The DL0
-STOP timeout and native USB4 tunnelling also remain open. Select
-**Omarchy-P16-Recovery** to use the working kernel38 fallback.
-[Hardware test data](https://github.com/johannhartmann/asus-proart-p16-rtx-spark-linux/blob/d8115b0a89090ff933749b5bcbd6220217ea340b/docs/evidence/omarchy-update-20261128.md#native-736-101-startup-and-displaylink-dma-buf-warning).
+On 10.2, a native s2idle cycle completed with a keyboard-controller wake
+and all three audio DSPs returning to D0. The DL0 STOP timeout and native
+USB4 tunnelling remain open. Select **Omarchy-P16-Recovery** to boot the
+kernel38 fallback.

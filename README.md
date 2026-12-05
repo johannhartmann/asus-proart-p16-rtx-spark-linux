@@ -4,7 +4,7 @@ Kernel patches, drivers and packages for the ARM64 ASUS ProArt P16 H7607BA with 
 
 ## Build
 
-Use the [Omarchy port](ports/omarchy-7.3.6/README.md) for kernel `7.3.6-10.1-omarchy-p16` and NVIDIA `620.70.06`. Start from a working ARM64 Omarchy installation with Limine. The separate [Linux 7.3 patch series](improvements/README.md) applies to a pristine kernel tree.
+Use the [Omarchy port](ports/omarchy-7.3.6/README.md) for kernel `7.3.6-10.2-omarchy-p16` and NVIDIA `620.70.06`. Start from a working ARM64 Omarchy installation with Limine. The separate [Linux 7.3 patch series](improvements/README.md) applies to a pristine kernel tree.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -30,7 +30,7 @@ See the [driver architecture](docs/kernel-driver-architecture.md) for module bou
 
 ## Recovery
 
-On the test machine, **Omarchy → linux-p16-platform-omarchy** is the default and starts 7.3.6-10.1. **Omarchy-P16-Recovery** starts the working kernel38 fallback with its own Btrfs root and matching NVIDIA 620.70.06 packages. [Package updates and recovery](docs/update-safe.md)
+On the test machine, **Omarchy → ASUS ProArt P16** is the default and starts 7.3.6-10.2. **Omarchy-P16-Recovery** starts the working kernel38 fallback with its own Btrfs root and matching NVIDIA 620.70.06 packages. [Package updates and recovery](docs/update-safe.md)
 
 ## Sources and licenses
 

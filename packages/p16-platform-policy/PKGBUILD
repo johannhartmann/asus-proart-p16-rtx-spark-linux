@@ -1,6 +1,6 @@
 pkgname=p16-platform-policy
 pkgver=1.3.2
-pkgrel=1
+pkgrel=2
 pkgdesc='ASUS P16 platform configuration and managed kernel update checks'
 arch=('aarch64')
 license=('MIT')
@@ -59,7 +59,7 @@ sha256sums=('8ec062e0a9367a54b987c63822b40d1bc07406c23364420e811a28826b205bb5'
             'b305a4aaa1c5600510b4d862834fcde30039957db525ca87ac50897cc49bc3ad'
             '7bdf417186aca06d9ad8f96cda876af13ed3a3873b3481490853cc72ef6780ca'
             '84a2623fdd591f77c6587b1d76409dd4fed3dd33bc04cf720511d746409c7982'
-            'eb5dc38390cf9d6830c0af860dc0260ff8d654afcc4644482925363a7946b0d0'
+            '68195625db4b9dd6469a05930ad1cc7db6bb306bd7bf9ccebc869b2cc2ae6617'
             'd394bbae18bb7d5c02d3c6f23177fea7899b8cc47473c4d7b44ace3f32622e27'
             'b0e19efe380d99f40d95d25f76d57547e661d29961a48731985d31eba29a2690'
             '9d326dc959d45aa56cedcfb87470dbb38e11a46c56cb92cc030c075bfed5a557'

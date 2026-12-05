@@ -131,12 +131,15 @@ class BootPolicyTests(unittest.TestCase):
         self.assertIn('default_entry: Omarchy-P16\n', self.config.read_text())
 
     def test_unqualified_managed_kernel_falls_back(self):
-        self.config.write_text(self.config.read_text().replace('default_entry: Omarchy-P16\n',
-                              'default_entry: Omarchy/linux-p16-platform\n') +
-                              '/Omarchy\n' + self.entry('/linux-p16-platform', self.primary))
+        original = self.config.read_text()
         self.script = self.script.replace('/usr/bin/p16-platform-update-check', '/bin/false')
-        self.assertNotEqual(self.run_policy().returncode, 0)
-        self.assertIn('default_entry: Omarchy-P16-Recovery\n', self.config.read_text())
+        for title in ('linux-p16-platform', 'ASUS ProArt P16'):
+            with self.subTest(title=title):
+                self.config.write_text(original.replace('default_entry: Omarchy-P16\n',
+                                       f'default_entry: Omarchy/{title}\n') +
+                                       '/Omarchy\n' + self.entry('/' + title, self.primary))
+                self.assertNotEqual(self.run_policy().returncode, 0)
+                self.assertIn('default_entry: Omarchy-P16-Recovery\n', self.config.read_text())
 
 
 if __name__ == '__main__':
